@@ -16,6 +16,7 @@ pub mod board;
 mod catalog;
 pub mod empty_state;
 mod name;
+pub mod table;
 pub mod text;
 
 pub use block::{Block, Slot, SlotKind};

@@ -96,6 +96,9 @@ sets = ["multiple", "filter", "suggest", "after-removal", "at-start"]
 [block.table]
 mark = "drawn"
 accepts = [
+  { slot = "caption", kind = "value" },
+  { slot = "columns", kind = "grouping", required = true },
+  { slot = "rows", kind = "records", required = true },
   { slot = "activate", kind = "command" },
   { slot = "menu", kind = "command", repeat = 8 },
 ]
