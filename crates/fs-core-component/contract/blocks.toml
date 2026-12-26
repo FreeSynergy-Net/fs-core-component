@@ -171,3 +171,15 @@ summary = "Running text and labels; the variant is the type style (capitals, mon
 parts = ["run"]
 states = ["default"]
 variants = ["caps", "caps-dim", "mono", "sub", "quiet", "ok", "warning", "info", "error", "title", "strong"]
+
+[block.app-window]
+role = "frame"
+# The container of the page of an application window: the compositor puts the blocks of the page inside it as children. It draws nothing
+# of its own but the area; the trusted frame (title bar, AI mark, safe zone) is NOT this block, only the compositor's trusted layer draws it.
+accepts = []
+naming = "own"
+reason = "Neither ARIA nor Open UI names the area of an application window that holds the blocks of a page."
+scope = "general"
+summary = "The area of an application window: the blocks of the page are its children."
+parts = ["root"]
+states = ["default"]
