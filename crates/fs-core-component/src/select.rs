@@ -100,7 +100,7 @@ mod tests {
                 .collect(),
             ..Select::default()
         };
-        assert!(s.shown().is_empty());
+        assert_eq!(s.shown(), Vec::<&str>::new());
         assert_eq!(s.listed().len(), MOST_OPTIONS);
     }
 }
