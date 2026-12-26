@@ -15,6 +15,7 @@ mod block;
 pub mod board;
 mod catalog;
 pub mod empty_state;
+pub mod grid;
 mod name;
 pub mod table;
 pub mod text;

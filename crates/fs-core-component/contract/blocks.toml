@@ -61,6 +61,8 @@ variants = ["display"]
 [block.grid]
 mark = "drawn"
 accepts = [
+  { slot = "columns", kind = "grouping", required = true },
+  { slot = "rows", kind = "records", required = true },
   { slot = "activate", kind = "command" },
   { slot = "menu", kind = "command", repeat = 8 },
 ]
