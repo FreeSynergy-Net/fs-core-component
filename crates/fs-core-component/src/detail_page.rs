@@ -36,6 +36,11 @@ impl DetailPage {
     pub fn shown_fields(&self) -> &[DetailField] {
         &self.fields[..self.fields.len().min(MOST_FIELDS)]
     }
+
+    /// How many fields are NOT drawn (the page says so: the part `more` of the block).
+    pub fn hidden(&self) -> usize {
+        self.fields.len().saturating_sub(MOST_FIELDS)
+    }
 }
 
 #[cfg(test)]
@@ -55,5 +60,6 @@ mod tests {
         };
         assert_eq!(page.shown_fields().len(), MOST_FIELDS);
         assert_eq!(page.shown_fields()[0].label, "f0");
+        assert_eq!(page.hidden(), 6);
     }
 }

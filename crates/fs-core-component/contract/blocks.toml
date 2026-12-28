@@ -3,6 +3,7 @@ role = "frame"
 mark = "drawn"
 # Gestures as at `card` (see there): `menu` = right click or the Menu key on the page, one entry per `[[action]]` (edit, delete ...); the
 # record of the call is the one the page shows. `activate` is not bound by a click (the page is already open).
+# Past 64 fields the page says how many are not drawn (part `more`: the displayed text slot `more` when the node has one, else `+N`).
 # The displayed values: `title`, `summary` and `state` (text) and `fields` (a list; each item has `label` and `value`, a field with no value has an empty one).
 accepts = [
   { slot = "menu", kind = "command", repeat = 8 },
@@ -13,7 +14,7 @@ reason = "One object opened on its own (a task, a person, an event); ARIA articl
 scope = "general"
 widget = "DetailPage"
 summary = "The page of one object: head with title and actions, sections, fields."
-parts = ["root", "head", "title", "title-text", "face", "summary", "state", "actions", "body", "section", "bar", "pinned", "field", "label", "value"]
+parts = ["root", "head", "title", "title-text", "face", "summary", "state", "actions", "body", "section", "bar", "pinned", "field", "label", "value", "more"]
 states = ["editing", "busy", "default"]
 places = [
   { place = "head",    takes = ["form", "value"],  min = 0, max = 1 },
@@ -249,7 +250,8 @@ states = ["default"]
 [block.checklist]
 role = "frame"
 # Items to tick off. The value `items` is a list; each item has `label`, the flags `done` and `disabled` and the text `reason` (why the tick
-# cannot be set now: a disabled tick is shown with its reason, never hidden).
+# cannot be set now: a disabled tick is shown with its reason, never hidden). Past 200 items the list says how many are not drawn (part `more`:
+# the displayed text slot `more` when the node has one, else `+N`).
 accepts = [
   { slot = "toggle", kind = "command" },
 ]
@@ -257,5 +259,5 @@ naming = "own"
 reason = "ARIA lists no checklist role; a list of checkboxes is the nearest, but the disabled tick with its reason is ours."
 scope = "general"
 summary = "A list of items to tick off; a tick that cannot be set is shown disabled with the reason."
-parts = ["root", "item", "tick", "label", "reason"]
+parts = ["root", "item", "tick", "label", "reason", "more"]
 states = ["default", "empty"]
