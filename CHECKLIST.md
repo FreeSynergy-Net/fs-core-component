@@ -1,5 +1,6 @@
 # Checklist
 
+- [ ] 28.12. CP-1 flow (core line, S 28.12.): the crate `fs-core-components` (modules `fit`, `flow`) is in; open: (1) the proptest property and the taffy oracle tests of the old `flow` (dev-dependencies, port when a dependency list is allowed here); (2) the word `Flow` in `PlaceFrame` of `fs-core-compositor` and the frame run over `flow::lines` (card for the compositor owner); (3) the sizes of a block (`min-width`, `width`, `max-width` of the contract key `defaults`) read into `fit::SizeSpec` (a reader, not a second size language); (4) when the repository `fs-core-components` exists, move the folder with its history, no rename.
 - [x] 26.12. The crate `fs-core-component`: block names, the catalog of the six first-light blocks read from `crates/fs-core-component/contract/blocks.toml`, the values of `empty-state`.
 - [x] 26.12. The blocks of the cases: `board`, `board-card`, `text` (engine-free values); no block for the window frame (trusted layer of the compositor).
 - [ ] 26.12. The values of `form-field`, `select`, `table`, `detail-page` and `grid` (moved from the old components with thought, engine-free only).

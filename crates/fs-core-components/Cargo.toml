@@ -1,0 +1,9 @@
+[package]
+name = "fs-core-components"
+description = "FreeSynergy core components: the pure primitives of layout and size that every renderer shares (fit, flow); no toolkit, no dependencies"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
