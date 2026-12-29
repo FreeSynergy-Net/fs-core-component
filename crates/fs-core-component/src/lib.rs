@@ -15,6 +15,7 @@ mod block;
 pub mod board;
 mod catalog;
 pub mod checklist;
+pub mod code_editor;
 pub mod detail_page;
 pub mod empty_state;
 pub mod form_field;

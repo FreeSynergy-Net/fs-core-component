@@ -18,6 +18,7 @@ fn the_catalog_has_exactly_the_first_light_and_the_case_blocks() {
             "board-card",
             "board-column",
             "checklist",
+            "code-editor",
             "detail-page",
             "empty-state",
             "form-field",
@@ -210,4 +211,49 @@ fn the_tile_grid_holds_tiles_whose_face_is_a_picture_by_name() {
         assert!(tile.has_part(part), "{part}");
     }
     assert!(tile.has_state("selected"));
+}
+
+#[test]
+fn the_code_editor_values_match_their_block() {
+    use fs_core_component::code_editor::{BLOCK, CodeEditor, Mark, Position, Severity};
+    let catalog = Catalog::first_light();
+    let block = catalog.get(&name(BLOCK)).expect("code-editor");
+    for part in ["root", "gutter", "line-number", "code", "mark", "hint"] {
+        assert!(block.has_part(part), "{part}");
+    }
+    let editor = CodeEditor {
+        text: "a\nbc\nd".into(),
+        cursor: Position { line: 2, column: 1 },
+        selection_from: Some(Position { line: 0, column: 0 }),
+        marks: vec![
+            Mark {
+                line: 9,
+                start: 0,
+                end: 1,
+                severity: Severity::Error,
+                words: "gone".into(),
+            },
+            Mark {
+                line: 1,
+                start: 1,
+                end: 2,
+                severity: Severity::Error,
+                words: "bad".into(),
+            },
+        ],
+        focused: true,
+        ..CodeEditor::default()
+    };
+    assert_eq!(editor.states(), ["invalid", "focus"]);
+    assert_eq!(editor.shown_marks().len(), 1);
+    assert_eq!(editor.hidden_marks(), 1);
+    assert_eq!(editor.selected_text().as_deref(), Some("a\nbc\nd"));
+    let off = CodeEditor {
+        cursor: Position {
+            line: 40,
+            column: 40,
+        },
+        ..editor
+    };
+    assert_eq!(off.cursor_in_text(), Position { line: 2, column: 1 });
 }

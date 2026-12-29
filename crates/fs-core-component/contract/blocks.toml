@@ -60,6 +60,22 @@ sets = ["width", "min-width", "max-width", "align", "size-group", "prefix", "suf
 defaults = { min-width = "12em", max-width = "40em" }
 variants = ["display"]
 
+[block.code-editor]
+accepts = [
+  { slot = "record", kind = "records", cardinality = "single", required = true },
+  { slot = "value", kind = "value", basic = ["any"], role = "input", cardinality = "single", within = "record", required = true },
+]
+naming = "own"
+reason = "ARIA has no code editing role (a textbox is one plain line or paragraph); an editor with line numbers, a language, a cursor and marks of problems needs its own parts."
+scope = "general"
+summary = "A text to edit as code: coloured by its language, with line numbers, the cursor, the selection and the marks of its problems."
+parts = ["root", "gutter", "line-number", "code", "mark", "hint"]
+states = ["invalid", "disabled", "focus"]
+sizing = "fill"
+reads = ["bounds", "content-size"]
+sets = ["width", "min-width", "max-width", "height", "min-height", "opacity", "hidden"]
+defaults = { min-height = "8em" }
+
 [block.grid]
 mark = "drawn"
 accepts = [
