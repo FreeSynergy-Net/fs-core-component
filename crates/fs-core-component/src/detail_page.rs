@@ -73,9 +73,29 @@ impl DetailField {
         if shown.is_empty() { vec![""] } else { shown }
     }
 
+    /// How many not empty values are NOT drawn (past [`MOST_VALUES`]).
+    pub fn hidden_values(&self) -> usize {
+        self.values
+            .iter()
+            .filter(|v| !v.trim().is_empty())
+            .count()
+            .saturating_sub(MOST_VALUES)
+    }
+
+    /// The field may be typed into: every value is drawn, so a save drops none. A field over the cap is only read.
+    pub fn editable(&self) -> bool {
+        self.hidden_values() == 0
+    }
+
     /// This field as rows of the form-field block: ONE row per shown value, so a field with several values offers every one of them and a
     /// save drops none. `variant` says whether they are typed or only read.
     pub fn form_rows(&self, variant: FieldVariant) -> Vec<FormField> {
+        // a field that is cut is never offered for typing: a save would drop the values past the cut
+        let variant = if self.editable() {
+            variant
+        } else {
+            FieldVariant::Display
+        };
         self.shown_values()
             .into_iter()
             .map(|value| FormField {
@@ -256,5 +276,12 @@ mod tests {
         assert_eq!(field.icon_name(), Some("mail"));
         field.values = (0..40).map(|n| format!("v{n}")).collect();
         assert_eq!(field.shown_values().len(), MOST_VALUES);
+        assert_eq!(field.hidden_values(), 24);
+        assert!(!field.editable());
+        let rows = field.form_rows(FieldVariant::Input);
+        assert_eq!(rows.len(), MOST_VALUES);
+        assert!(rows.iter().all(|r| r.variant == FieldVariant::Display));
+        field.values.truncate(MOST_VALUES);
+        assert!(field.editable());
     }
 }
