@@ -61,6 +61,12 @@ defaults = { min-width = "12em", max-width = "40em" }
 variants = ["display"]
 
 [block.grid]
+# The list view. A column node carries its words `label`, the flag `sortable`, the text `order` (`ascending` or `descending`, only while the list is sorted by it), the
+# number `rank` (its place among the sorted columns, shown only when more than one is sorted) and the number `share` (a weight of the room the fixed columns leave over).
+# A row node carries `cells`, an optional `mark` (text), an optional `glyph` (a picture by name) and the flags `selected` and `current` (under the keyboard). The grid
+# node itself may carry the displayed numbers `count` (rows of the whole list) and `offset` (index of the first row given): then a position line such as `3-5/12` is
+# drawn. The mark of a sorted head is a glyph, never a colour alone.
+[block.grid]
 mark = "drawn"
 accepts = [
   { slot = "columns", kind = "grouping", required = true },
@@ -75,7 +81,7 @@ ref = "grid"
 scope = "general"
 widget = "Grid"
 summary = "Rows and columns the person moves through with keys: the list view with head, rows and cells."
-parts = ["root", "head", "row", "row-head", "cell", "mark", "edge", "empty", "failed"]
+parts = ["root", "head", "sort", "row", "row-head", "cell", "mark", "glyph", "edge", "empty", "failed", "position"]
 states = ["selected", "hover", "focus", "current", "open", "busy"]
 variants = ["sortable", "cells-hold", "headless"]
 

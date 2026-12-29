@@ -1,14 +1,69 @@
-//! The values of the block `grid`: rows and columns the person moves through with keys, as displayed values only.
+//! The values of the block `grid`: the list view, rows and columns the person moves through with keys, as displayed values only.
 //!
-//! Pattern: Value Object – plain displayed values (no handler, no record, no binding). A row has a key (a node id of the scene, never a
-//! record id) and the words of its cells; the marks `selected` and `current` are two flags. As in the table, a short row is filled with
-//! empty cells and a long row is cut at the columns.
+//! Pattern: Value Object – plain displayed values (no handler, no record, no binding). A column has its words, whether the head can sort,
+//! the order it is sorted by now (with its rank when more than one column is) and a share of the room. A row has a key (a node id of the
+//! scene, never a record id), the words of its cells, an optional mark and picture name, and the marks `selected` and `current` (the row
+//! under the keyboard). A list that is a page of a longer one says how many rows there are and where this page starts, so the drawer can
+//! show a position line. As in the table, a short row is filled with empty cells and a long row is cut at the columns.
 
 /// The name of the block.
 pub const BLOCK: &str = "grid";
 
 /// The most columns the block draws (data of the block).
 pub const MOST_COLUMNS: usize = 24;
+
+/// The order a column is sorted by.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortOrder {
+    /// Smallest first.
+    Ascending,
+    /// Largest first.
+    Descending,
+}
+
+impl SortOrder {
+    /// The word a scene node carries for the order.
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Ascending => "ascending",
+            Self::Descending => "descending",
+        }
+    }
+
+    /// The order named by a word of a scene node; any other word is none.
+    pub fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "ascending" => Some(Self::Ascending),
+            "descending" => Some(Self::Descending),
+            _ => None,
+        }
+    }
+}
+
+/// One column of the grid.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct GridColumn {
+    /// The words of the head.
+    pub label: String,
+    /// The head can be pressed to sort by this column (variant `sortable`).
+    pub sortable: bool,
+    /// The order the list is sorted by this column now, when it is.
+    pub order: Option<SortOrder>,
+    /// Where this column stands among the sorted columns (1 is first); shown only when more than one column is sorted.
+    pub rank: Option<u8>,
+    /// A share of the room the fixed columns leave over (a weight, not a size); none = the column takes what its words need.
+    pub share: Option<u16>,
+}
+
+impl GridColumn {
+    /// A plain column with these words.
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            ..Self::default()
+        }
+    }
+}
 
 /// One row of the grid.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -17,6 +72,10 @@ pub struct GridRow {
     pub key: String,
     /// The words of the cells, in order.
     pub cells: Vec<String>,
+    /// A short marking that stands out before the first cell, when there is one (its words come with the description).
+    pub mark: Option<String>,
+    /// The name of a picture shown before the first cell, when there is one.
+    pub glyph: Option<String>,
     /// The row is part of the choice.
     pub selected: bool,
     /// The row is under the keyboard.
@@ -26,10 +85,14 @@ pub struct GridRow {
 /// What a grid shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Grid {
-    /// The words of the column heads, in order.
-    pub columns: Vec<String>,
-    /// The rows, in order.
+    /// The columns, in order.
+    pub columns: Vec<GridColumn>,
+    /// The rows given, in order.
     pub rows: Vec<GridRow>,
+    /// How many rows the whole list has, when `rows` is only a page of it.
+    pub count: Option<usize>,
+    /// The index (from 0) in the whole list of the first row given.
+    pub offset: usize,
 }
 
 impl Grid {
@@ -46,6 +109,24 @@ impl Grid {
             .collect()
     }
 
+    /// The number of sorted columns shown: the ranks are shown only when there is more than one.
+    pub fn sorted(&self) -> usize {
+        self.columns
+            .iter()
+            .take(self.width())
+            .filter(|c| c.order.is_some())
+            .count()
+    }
+
+    /// The window the rows given are of a longer list: (the number of the first row from 1, the number of the last, the count); none when the
+    /// list says no count. A page past the end shows the last row number as the count.
+    pub fn window(&self) -> Option<(usize, usize, usize)> {
+        let count = self.count?;
+        let first = self.offset.min(count);
+        let last = first.saturating_add(self.rows.len()).min(count);
+        Some((first.saturating_add(1).min(count), last, count))
+    }
+
     /// The keys of the rows, in order.
     pub fn keys(&self) -> Vec<&str> {
         self.rows.iter().map(|r| r.key.as_str()).collect()
@@ -58,7 +139,7 @@ mod tests {
 
     fn grid() -> Grid {
         Grid {
-            columns: vec!["Name".into(), "Version".into()],
+            columns: vec![GridColumn::new("Name"), GridColumn::new("Version")],
             rows: vec![
                 GridRow {
                     key: "r1".into(),
@@ -72,6 +153,7 @@ mod tests {
                     ..GridRow::default()
                 },
             ],
+            ..Grid::default()
         }
     }
 
@@ -86,5 +168,31 @@ mod tests {
     #[test]
     fn the_keys_are_the_row_keys_in_order() {
         assert_eq!(grid().keys(), ["r1", "r2"]);
+    }
+
+    #[test]
+    fn the_window_names_the_page_of_a_longer_list() {
+        let mut g = grid();
+        assert_eq!(g.window(), None);
+        g.count = Some(12);
+        g.offset = 2;
+        assert_eq!(g.window(), Some((3, 4, 12)));
+        g.offset = 40;
+        assert_eq!(g.window(), Some((12, 12, 12)));
+        g.count = Some(0);
+        assert_eq!(g.window(), Some((0, 0, 0)));
+    }
+
+    #[test]
+    fn the_sorted_columns_are_counted_and_the_order_words_round_trip() {
+        let mut g = grid();
+        assert_eq!(g.sorted(), 0);
+        g.columns[0].order = Some(SortOrder::Descending);
+        g.columns[1].order = Some(SortOrder::Ascending);
+        assert_eq!(g.sorted(), 2);
+        for order in [SortOrder::Ascending, SortOrder::Descending] {
+            assert_eq!(SortOrder::from_word(order.word()), Some(order));
+        }
+        assert_eq!(SortOrder::from_word("up"), None);
     }
 }
