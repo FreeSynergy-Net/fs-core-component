@@ -37,6 +37,8 @@ pub enum FieldVariant {
 /// What a form row shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FormField {
+    /// The key of the row: what an event of the person names (the id of its scene node, never a record id); empty when the row has none.
+    pub key: String,
     /// The words of the label.
     pub label: String,
     /// The displayed value (what is typed, or what is read); empty when there is none. A secret arrives masked, never in the clear.
@@ -60,6 +62,14 @@ pub struct FormField {
 }
 
 impl FormField {
+    /// The event of a gesture on this row (none for a row with no key).
+    pub fn event(
+        &self,
+        gesture: crate::field_event::FieldGesture,
+    ) -> Option<crate::field_event::FieldEvent> {
+        crate::field_event::FieldEvent::of(&self.key, gesture)
+    }
+
     /// The states that are on, in the order of the contract file (`required`, `invalid`, `disabled`, `focus`, `checked`). `checked` is on
     /// when at least one choice is ticked.
     pub fn states(&self) -> Vec<&'static str> {
@@ -174,6 +184,22 @@ mod tests {
         for state in all.states() {
             assert!(block.has_state(state), "{state} is no state of the block");
         }
+    }
+
+    #[test]
+    fn a_keyed_row_emits_its_events_and_an_unkeyed_row_none() {
+        use crate::field_event::{FieldEvent, FieldGesture};
+        let keyed = FormField {
+            key: "7".into(),
+            ..FormField::default()
+        };
+        assert_eq!(
+            keyed.event(FieldGesture::FocusIn),
+            Some(FieldEvent::FocusMoved {
+                field_key: "7".into()
+            })
+        );
+        assert_eq!(FormField::default().event(FieldGesture::FocusIn), None);
     }
 
     #[test]
