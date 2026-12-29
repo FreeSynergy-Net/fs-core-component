@@ -21,6 +21,8 @@ pub struct DetailField {
 /// What a detail page shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DetailPage {
+    /// The picture of the object (a picture NAME the engine and the host resolve; no bytes), when it has one.
+    pub face: Option<String>,
     /// The title of the object.
     pub title: String,
     /// The line under the title, when there is one.
