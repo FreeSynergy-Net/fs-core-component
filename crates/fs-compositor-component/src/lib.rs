@@ -1,4 +1,4 @@
-//! `fs-core-component`: the engine-free description of the building blocks a frontend names. A block is a typed name plus its slots (what
+//! `fs-compositor-component`: the engine-free description of the building blocks a frontend names. A block is a typed name plus its slots (what
 //! it takes), parts, states and variants, as DATA read from the contract file; nothing here draws. A drawer per engine lives in its own
 //! crate and is found by the block name.
 //!

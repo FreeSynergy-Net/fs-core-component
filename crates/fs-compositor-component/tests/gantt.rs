@@ -4,10 +4,10 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_component::gantt::{
+use fs_compositor_component::gantt::{
     GanttBar, GanttLink, GanttProblem, GanttRow, GanttState, LinkKind, UnknownLinkKind,
 };
-use fs_core_component::{BlockName, Catalog, Gantt};
+use fs_compositor_component::{BlockName, Catalog, Gantt};
 
 fn row(id: &str) -> GanttRow {
     GanttRow {

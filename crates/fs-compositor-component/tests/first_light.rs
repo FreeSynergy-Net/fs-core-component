@@ -1,6 +1,6 @@
 //! Tests: the contract file of the first light reads, and each of the six blocks says what it takes.
 
-use fs_core_component::{BlockName, Catalog, CatalogProblem, NameProblem};
+use fs_compositor_component::{BlockName, Catalog, CatalogProblem, NameProblem};
 
 fn name(text: &str) -> BlockName {
     BlockName::parse(text).expect("a block name")
@@ -72,7 +72,7 @@ fn a_block_name_has_one_rule() {
 
 #[test]
 fn a_slot_kind_is_a_closed_set_and_a_file_with_another_word_is_refused() {
-    use fs_core_component::SlotKind;
+    use fs_compositor_component::SlotKind;
     let catalog = Catalog::first_light();
     let select = catalog.get(&name("select")).expect("select");
     assert_eq!(
@@ -100,7 +100,7 @@ fn a_file_that_does_not_read_or_names_a_block_badly_is_refused() {
 
 #[test]
 fn the_empty_state_values_match_its_block() {
-    use fs_core_component::empty_state::{BLOCK, MOST_ACTIONS};
+    use fs_compositor_component::empty_state::{BLOCK, MOST_ACTIONS};
     let catalog = Catalog::first_light();
     let block = catalog.get(&name(BLOCK)).expect("the block");
     assert_eq!(
@@ -111,7 +111,7 @@ fn the_empty_state_values_match_its_block() {
 
 #[test]
 fn the_board_values_match_their_blocks() {
-    use fs_core_component::board::{
+    use fs_compositor_component::board::{
         BOARD, Board, BoardCard, BoardColumn, BoardState, CARD, COLOURS, COLUMN, MOST_FACTS,
     };
     let catalog = Catalog::first_light();
@@ -161,7 +161,7 @@ fn the_board_values_match_their_blocks() {
 
 #[test]
 fn every_text_style_is_a_variant_of_the_text_block() {
-    use fs_core_component::text::{BLOCK, TextStyle};
+    use fs_compositor_component::text::{BLOCK, TextStyle};
     let catalog = Catalog::first_light();
     let block = catalog.get(&name(BLOCK)).expect("text");
     let named: Vec<&str> = TextStyle::ALL.iter().filter_map(|s| s.variant()).collect();
