@@ -3,7 +3,7 @@
 //! crate and is found by the block name.
 //!
 //! First light: `empty-state`, `form-field`, `select`, `table`, `detail-page` and `grid`; for the cases of the first goal also `board`,
-//! `board-card` and `text`. The window frame is NOT a block: only the compositor draws it (trusted layer of `fs-core-engine-contract`).
+//! `board-card` and `text`; also `search-field`. The window frame is NOT a block: only the compositor draws it (trusted layer of `fs-core-engine-contract`).
 //!
 //! Pattern: none — this file only declares modules and re-exports the public API.
 
@@ -23,6 +23,7 @@ mod gantt_chart;
 pub mod grid;
 mod name;
 pub mod partial_notice;
+pub mod search_field;
 pub mod select;
 pub mod table;
 pub mod text;

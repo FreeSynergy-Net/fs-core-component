@@ -24,6 +24,7 @@ fn the_catalog_has_exactly_the_first_light_and_the_case_blocks() {
             "gantt",
             "grid",
             "partial-notice",
+            "search-field",
             "select",
             "split",
             "table",
@@ -53,6 +54,17 @@ fn the_empty_state_takes_up_to_four_actions_and_the_form_field_one_record() {
     assert_eq!(empty.slot("activate").and_then(|s| s.repeat), Some(4));
     let field = catalog.get(&name("form-field")).expect("form-field");
     assert!(field.slot("record").is_some_and(|s| s.required));
+}
+
+#[test]
+fn the_search_field_reports_the_query_and_takes_an_optional_submit() {
+    let catalog = Catalog::first_light();
+    let field = catalog.get(&name("search-field")).expect("search-field");
+    assert_eq!(field.reports, ["query"]);
+    assert_eq!(field.required().count(), 0);
+    assert!(field.slot("submit").is_some());
+    assert!(field.has_part("clear") && field.has_part("count"));
+    assert!(field.has_state("busy") && field.has_state("filled"));
 }
 
 #[test]

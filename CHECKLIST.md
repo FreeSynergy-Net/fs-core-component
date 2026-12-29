@@ -5,6 +5,7 @@
 - [x] 26.12. The crate `fs-core-component`: block names, the catalog of the six first-light blocks read from `crates/fs-core-component/contract/blocks.toml`, the values of `empty-state`.
 - [x] 26.12. The blocks of the cases: `board`, `board-card`, `text` (engine-free values); no block for the window frame (trusted layer of the compositor).
 - [x] 29.12. The values of `form-field` (`form_field::FormField`: label, value, placeholder, choices, hint, problem and the flags of the states; the old per-type field kinds are NOT moved here: a kind decides the text a value shows before the scene, in the module that owns the type).
+- [x] 29.12. The block `search-field` (contract entry: parts root, icon, input, clear, count; states focus, filled, busy, disabled; reports `query`; optional command `submit`) and its values `search_field::SearchField` (query, placeholder, hits, the flags of the states). Open: the count of hits is a bare number; its words ("3 hits", in the language of the person) are a text object later (A1 K6); the Blinc drawer in `fs-engine-blinc` (own head); the sizes of the old field (small, medium, large, body) are not moved: a size is a setting of the page, not of the value.
 - [ ] 26.12. The values of `select`, `table`, `detail-page` and `grid` are in; open: check that nothing of the old components is missing for them.
 - [ ] 26.12. The theme contract (std only) moves in; it comes from the old components repository.
 - [ ] 26.12. The graph block (model) and the `fs:` link chip (model) move in from the old components repository.

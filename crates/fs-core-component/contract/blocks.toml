@@ -303,3 +303,18 @@ scope = "block"
 summary = "One tile: the face (a picture by name), the title, an optional number and at most 4 quiet facts (label and value)."
 parts = ["root", "face", "head", "title", "number", "facts", "fact", "fact-label", "fact-value"]
 states = ["default", "selected", "hover"]
+
+[block.search-field]
+accepts = [
+  { slot = "submit", kind = "command" },
+]
+reports = ["query"]
+naming = "aria"
+ref = "searchbox"
+scope = "general"
+summary = "A one-line input for a search: a magnifier icon, the typed query or a placeholder, a clear button while there is a query, and a count of the hits when the page counts them. It reports the query to the page after every change; the optional command `submit` is called when Enter is pressed."
+parts = ["root", "icon", "input", "clear", "count"]
+states = ["focus", "filled", "busy", "disabled"]
+sizing = "content"
+sets = ["width", "min-width", "max-width", "placeholder", "hidden"]
+defaults = { min-width = "10em", max-width = "40em" }
