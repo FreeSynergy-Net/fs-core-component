@@ -13,7 +13,7 @@ pub const MOST_SHOWN: usize = 50;
 /// How many marks a group draws when nothing else is said.
 pub const DEFAULT_SHOWN: usize = 5;
 
-/// How present a person is (drawn only when the caller knows it).
+/// How present a person is (drawn only when the caller knows it). Presence is personal data: the scene builder fills it only where the person's own presence rule allows it, and leaves it out otherwise. The four words are a closed set today; they move to words of the presence module when that module exists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     /// Available.
@@ -194,6 +194,17 @@ mod tests {
         };
         assert_eq!(many.shown_count(), MOST_SHOWN);
         assert_eq!(many.hidden().len(), 30);
+    }
+
+    #[test]
+    fn symbol_only_and_right_to_left_names_have_initials_by_the_same_rule() {
+        assert_eq!(initials("\u{1F600}\u{1F600}"), "?");
+        assert_eq!(initials("\u{2764} \u{1F44D}"), "?");
+        assert_eq!(
+            initials("\u{645}\u{62d}\u{645}\u{62f} \u{639}\u{644}\u{64a}"),
+            "\u{645}\u{639}"
+        );
+        assert_eq!(initials("\u{5d3}\u{5d5}\u{5d3}"), "\u{5d3}");
     }
 
     #[test]
