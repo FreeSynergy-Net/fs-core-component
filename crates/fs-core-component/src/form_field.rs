@@ -62,11 +62,14 @@ pub struct FormField {
 }
 
 impl FormField {
-    /// The event of a gesture on this row (none for a row with no key).
+    /// The event of a gesture on this row: none for a row with no key, a disabled row and a display row (nothing can be typed into them).
     pub fn event(
         &self,
         gesture: crate::field_event::FieldGesture,
     ) -> Option<crate::field_event::FieldEvent> {
+        if self.disabled || self.variant == FieldVariant::Display {
+            return None;
+        }
         crate::field_event::FieldEvent::of(&self.key, gesture)
     }
 
@@ -200,6 +203,18 @@ mod tests {
             })
         );
         assert_eq!(FormField::default().event(FieldGesture::FocusIn), None);
+        let disabled = FormField {
+            key: "7".into(),
+            disabled: true,
+            ..FormField::default()
+        };
+        assert_eq!(disabled.event(FieldGesture::Typed("x".into())), None);
+        let display = FormField {
+            key: "7".into(),
+            variant: FieldVariant::Display,
+            ..FormField::default()
+        };
+        assert_eq!(display.event(FieldGesture::FocusIn), None);
     }
 
     #[test]
