@@ -61,6 +61,8 @@ impl std::fmt::Debug for FieldEvent {
 
 impl FieldEvent {
     /// The event of a gesture on the field named `field_key`; none for a field with no key, and none for typed text over [`MOST_TEXT_BYTES`].
+    /// This function knows nothing of the row: a caller that has the row asks [`crate::form_field::FormField::event`], which also gives none
+    /// for a disabled row and a display row. An engine that calls `of` directly skips that rule and must apply it itself.
     pub fn of(field_key: &str, gesture: FieldGesture) -> Option<Self> {
         if field_key.is_empty() {
             return None;
