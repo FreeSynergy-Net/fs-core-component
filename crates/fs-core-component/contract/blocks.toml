@@ -303,3 +303,17 @@ scope = "block"
 summary = "One tile: the face (a picture by name), the title, an optional number and at most 4 quiet facts (label and value)."
 parts = ["root", "face", "head", "title", "number", "facts", "fact", "fact-label", "fact-value"]
 states = ["default", "selected", "hover"]
+
+[block.avatar]
+accepts = []
+naming = "own"
+reason = "A round mark of a person or a thing has a picture, the initials and a presence dot as parts; ARIA img has none of them."
+scope = "general"
+summary = "The round mark of one person or thing: the picture by name, else the initials of the name; an optional presence dot. The variant group shows several overlapped and counts the ones that do not fit as +N."
+parts = ["root", "picture", "initials", "presence", "count"]
+states = ["default", "hover", "focus"]
+sizing = "content"
+reads = ["part-size"]
+sets = ["size", "opacity", "hidden"]
+defaults = {}
+variants = ["group"]
