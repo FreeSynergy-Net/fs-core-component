@@ -17,6 +17,7 @@ mod catalog;
 pub mod checklist;
 pub mod detail_page;
 pub mod empty_state;
+pub mod field_event;
 pub mod form_field;
 pub mod gantt;
 mod gantt_chart;
