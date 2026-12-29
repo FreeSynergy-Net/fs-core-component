@@ -1,21 +1,76 @@
 //! The values of the block `detail-page`: the page of one object (a task, a person), as displayed values only.
 //!
 //! Pattern: Value Object – plain displayed values (no handler, no record, no binding); the drawer of an engine turns them into pixels.
-//! A field with no value is shown with an empty value, never dropped, so the reader sees which fields the object has.
+//! The page has a head (title, summary, state, a mark line, a face: the avatar of the object) and sections of fields under their headings. A field has one
+//! label and any number of values (two e-mails are two values under one label); a field with no value is shown with one empty value,
+//! never dropped, so the reader sees which fields the object has. In the state `editing` every field is a [`FormField`] row (the one input
+//! of the component line), so a page has no input of its own.
+
+use crate::avatar::Avatar;
+use crate::form_field::{FieldVariant, FormField};
 
 /// The name of the block.
 pub const BLOCK: &str = "detail-page";
 
-/// The most fields the page draws (data of the block).
+/// The most fields the page draws, over all sections (data of the block).
 pub const MOST_FIELDS: usize = 64;
 
-/// One field of the object: its label and its value as displayed text.
+/// One field of the object: its label, its values as displayed text and the name of its symbol.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DetailField {
     /// The words of the label.
     pub label: String,
-    /// The displayed value; empty when the object has none.
-    pub value: String,
+    /// The displayed values, in order; empty (or only empty texts) shows one empty value.
+    pub values: Vec<String>,
+    /// The name of the icon that says what the field holds (a mail, a phone), when there is one. A name, never a kind of ours: the
+    /// module that owns the type chooses it.
+    pub icon: Option<String>,
+}
+
+impl DetailField {
+    /// A field with one value.
+    pub fn new(label: impl Into<String>, value: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            values: vec![value.into()],
+            icon: None,
+        }
+    }
+
+    /// The values that are drawn: the not empty ones; when none is, one empty text (the field stays visible).
+    pub fn shown_values(&self) -> Vec<&str> {
+        let shown: Vec<&str> = self
+            .values
+            .iter()
+            .map(String::as_str)
+            .filter(|v| !v.trim().is_empty())
+            .collect();
+        if shown.is_empty() { vec![""] } else { shown }
+    }
+
+    /// This field as a row of the form-field block: the first value is the typed one; `variant` says whether it is typed or only read.
+    pub fn as_form_row(&self, variant: FieldVariant) -> FormField {
+        FormField {
+            label: self.label.clone(),
+            value: self
+                .shown_values()
+                .first()
+                .copied()
+                .unwrap_or("")
+                .to_owned(),
+            variant,
+            ..FormField::default()
+        }
+    }
+}
+
+/// Fields that belong together, under a heading.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DetailSection {
+    /// The heading; empty shows none.
+    pub title: String,
+    /// The fields, in order.
+    pub fields: Vec<DetailField>,
 }
 
 /// What a detail page shows.
@@ -27,39 +82,124 @@ pub struct DetailPage {
     pub summary: Option<String>,
     /// The state of the object (the word of its state), when there is one.
     pub state: Option<String>,
-    /// The fields, in order.
-    pub fields: Vec<DetailField>,
+    /// A mark that must be seen at once (the words of the kind of actor, for example of an AI), when there is one.
+    pub mark: Option<String>,
+    /// The face of the object (the avatar of the component line), when there is one; the engine draws it with the drawer of the block
+    /// `avatar`, so the page has no picture code of its own.
+    pub face: Option<Avatar>,
+    /// The sections, in order.
+    pub sections: Vec<DetailSection>,
+    /// The page is in the state `editing`: its fields are form rows to type into.
+    pub editing: bool,
 }
 
 impl DetailPage {
-    /// The fields as drawn: at most [`MOST_FIELDS`].
-    pub fn shown_fields(&self) -> &[DetailField] {
-        &self.fields[..self.fields.len().min(MOST_FIELDS)]
+    /// The sections as drawn: the fields are counted over all sections and cut at [`MOST_FIELDS`]; a section with no field left is not
+    /// drawn.
+    pub fn shown_sections(&self) -> Vec<DetailSection> {
+        let mut left = MOST_FIELDS;
+        let mut shown = Vec::new();
+        for section in &self.sections {
+            let take = section.fields.len().min(left);
+            if take == 0 && !section.fields.is_empty() {
+                break;
+            }
+            left -= take;
+            shown.push(DetailSection {
+                title: section.title.clone(),
+                fields: section.fields[..take].to_vec(),
+            });
+        }
+        shown
     }
 
     /// How many fields are NOT drawn (the page says so: the part `more` of the block).
     pub fn hidden(&self) -> usize {
-        self.fields.len().saturating_sub(MOST_FIELDS)
+        let all: usize = self.sections.iter().map(|s| s.fields.len()).sum();
+        all.saturating_sub(MOST_FIELDS)
+    }
+
+    /// The state words that are on: `editing` when the page is edited.
+    pub fn states(&self) -> Vec<&'static str> {
+        if self.editing {
+            vec!["editing"]
+        } else {
+            Vec::new()
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{BlockName, Catalog};
+
+    fn fields(count: usize) -> Vec<DetailField> {
+        (0..count)
+            .map(|n| DetailField::new(format!("f{n}"), ""))
+            .collect()
+    }
 
     #[test]
-    fn a_page_with_too_many_fields_shows_the_first_ones() {
+    fn a_page_with_too_many_fields_shows_the_first_ones_over_all_sections() {
         let page = DetailPage {
-            fields: (0..70)
-                .map(|n| DetailField {
-                    label: format!("f{n}"),
-                    value: String::new(),
-                })
-                .collect(),
+            sections: vec![
+                DetailSection {
+                    title: "a".into(),
+                    fields: fields(40),
+                },
+                DetailSection {
+                    title: "b".into(),
+                    fields: fields(30),
+                },
+                DetailSection {
+                    title: "c".into(),
+                    fields: fields(5),
+                },
+            ],
             ..DetailPage::default()
         };
-        assert_eq!(page.shown_fields().len(), MOST_FIELDS);
-        assert_eq!(page.shown_fields()[0].label, "f0");
-        assert_eq!(page.hidden(), 6);
+        let shown = page.shown_sections();
+        assert_eq!(shown.len(), 2);
+        assert_eq!(shown[0].fields.len(), 40);
+        assert_eq!(shown[1].fields.len(), 24);
+        assert_eq!(page.hidden(), 11);
+    }
+
+    #[test]
+    fn a_field_without_a_value_stays_visible_with_one_empty_value() {
+        let field = DetailField {
+            label: "Phone".into(),
+            values: vec![String::new(), "  ".into()],
+            icon: None,
+        };
+        assert_eq!(field.shown_values(), [""]);
+        let two = DetailField {
+            values: vec!["a@x".into(), String::new(), "b@x".into()],
+            ..field
+        };
+        assert_eq!(two.shown_values(), ["a@x", "b@x"]);
+    }
+
+    #[test]
+    fn a_field_is_a_form_row_in_both_variants_and_the_editing_state_is_a_state_of_the_block() {
+        let field = DetailField::new("Name", "Ada");
+        let typed = field.as_form_row(FieldVariant::Input);
+        assert_eq!(
+            (typed.label.as_str(), typed.value.as_str()),
+            ("Name", "Ada")
+        );
+        assert_eq!(typed.variant, FieldVariant::Input);
+        let page = DetailPage {
+            editing: true,
+            ..DetailPage::default()
+        };
+        let catalog = Catalog::first_light();
+        let block = catalog
+            .get(&BlockName::parse(BLOCK).expect("name"))
+            .expect("the block");
+        for state in page.states() {
+            assert!(block.has_state(state), "{state} is no state of the block");
+        }
     }
 }
