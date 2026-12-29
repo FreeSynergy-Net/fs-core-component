@@ -11,6 +11,7 @@
 #![warn(clippy::pedantic)]
 #![allow(clippy::must_use_candidate, clippy::module_name_repetitions)]
 
+pub mod avatar;
 mod block;
 pub mod board;
 mod catalog;
