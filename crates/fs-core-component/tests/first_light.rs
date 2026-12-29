@@ -28,6 +28,7 @@ fn the_catalog_has_exactly_the_first_light_and_the_case_blocks() {
             "split",
             "table",
             "text",
+            "text-view",
             "tile",
             "tile-grid",
             "workbench"

@@ -17,6 +17,7 @@ mod catalog;
 pub mod checklist;
 pub mod detail_page;
 pub mod empty_state;
+pub mod font_fallback;
 pub mod form_field;
 pub mod gantt;
 mod gantt_chart;
@@ -26,6 +27,7 @@ pub mod partial_notice;
 pub mod select;
 pub mod table;
 pub mod text;
+pub mod text_view;
 
 pub use block::{Block, Slot, SlotKind};
 pub use catalog::{Catalog, CatalogProblem, FIRST_LIGHT};

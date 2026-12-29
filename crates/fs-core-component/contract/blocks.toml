@@ -303,3 +303,17 @@ scope = "block"
 summary = "One tile: the face (a picture by name), the title, an optional number and at most 4 quiet facts (label and value)."
 parts = ["root", "face", "head", "title", "number", "facts", "fact", "fact-label", "fact-value"]
 states = ["default", "selected", "hover"]
+
+[block.text-view]
+role = "frame"
+# A document as displayed values: `title` (text) and `blocks` (a list; each block is a heading with its level, a paragraph, a list with its items (an item may be a
+# task with a tick), a quote, code with a language hint, a table whose first row is the header, a rule, or plain text); the words of a run carry marks (emphasis,
+# strong, strike, code, link) as ranges. A link is only reported with its target as written, never followed by the view. Past 2000 blocks the view says how many are
+# not drawn (part `more`). A character no font of the person's font list has stays a box and is counted (the view says so). Fonts come from the theme.
+accepts = []
+naming = "own"
+reason = "ARIA article has no parts for the blocks of a document (heading, list, quote, code, table); a document view needs them."
+scope = "general"
+summary = "A document: headings, paragraphs, lists, quotes, code and tables with marks; links are reported, not followed."
+parts = ["root", "title", "heading", "paragraph", "list", "item", "tick", "quote", "code", "table", "row", "cell", "rule", "link", "more"]
+states = ["default"]
