@@ -66,7 +66,6 @@ variants = ["display"]
 # A row node carries `cells`, an optional `mark` (text), an optional `glyph` (a picture by name) and the flags `selected` and `current` (under the keyboard). The grid
 # node itself may carry the displayed numbers `count` (rows of the whole list) and `offset` (index of the first row given): then a position line such as `3-5/12` is
 # drawn. The mark of a sorted head is a glyph, never a colour alone.
-[block.grid]
 mark = "drawn"
 accepts = [
   { slot = "columns", kind = "grouping", required = true },
