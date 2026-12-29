@@ -15,6 +15,25 @@ pub const BLOCK: &str = "detail-page";
 /// The most fields the page draws, over all sections (data of the block).
 pub const MOST_FIELDS: usize = 64;
 
+/// The most values of one field the page draws (data of the block; the rest is cut, never typed over).
+pub const MOST_VALUES: usize = 16;
+
+/// The longest name of an icon.
+pub const ICON_NAME_MAX: usize = 32;
+
+/// Whether `name` is a plain icon name: lower-case ASCII letters and digits in words joined by single hyphens, at most
+/// [`ICON_NAME_MAX`] bytes. Nothing else may become part of a class of the look (a space would attach the classes of other blocks).
+pub fn icon_name_ok(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= ICON_NAME_MAX
+        && name.split('-').all(|word| {
+            !word.is_empty()
+                && word
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
+}
+
 /// One field of the object: its label, its values as displayed text and the name of its symbol.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DetailField {
@@ -37,30 +56,35 @@ impl DetailField {
         }
     }
 
-    /// The values that are drawn: the not empty ones; when none is, one empty text (the field stays visible).
+    /// The icon name when it is a plain name ([`icon_name_ok`]), else none: a name that is not plain never reaches a class.
+    pub fn icon_name(&self) -> Option<&str> {
+        self.icon.as_deref().filter(|n| icon_name_ok(n))
+    }
+
+    /// The values that are drawn: the not empty ones, at most [`MOST_VALUES`]; when none is, one empty text (the field stays visible).
     pub fn shown_values(&self) -> Vec<&str> {
         let shown: Vec<&str> = self
             .values
             .iter()
             .map(String::as_str)
             .filter(|v| !v.trim().is_empty())
+            .take(MOST_VALUES)
             .collect();
         if shown.is_empty() { vec![""] } else { shown }
     }
 
-    /// This field as a row of the form-field block: the first value is the typed one; `variant` says whether it is typed or only read.
-    pub fn as_form_row(&self, variant: FieldVariant) -> FormField {
-        FormField {
-            label: self.label.clone(),
-            value: self
-                .shown_values()
-                .first()
-                .copied()
-                .unwrap_or("")
-                .to_owned(),
-            variant,
-            ..FormField::default()
-        }
+    /// This field as rows of the form-field block: ONE row per shown value, so a field with several values offers every one of them and a
+    /// save drops none. `variant` says whether they are typed or only read.
+    pub fn form_rows(&self, variant: FieldVariant) -> Vec<FormField> {
+        self.shown_values()
+            .into_iter()
+            .map(|value| FormField {
+                label: self.label.clone(),
+                value: value.to_owned(),
+                variant,
+                ..FormField::default()
+            })
+            .collect()
     }
 }
 
@@ -182,14 +206,16 @@ mod tests {
     }
 
     #[test]
-    fn a_field_is_a_form_row_in_both_variants_and_the_editing_state_is_a_state_of_the_block() {
-        let field = DetailField::new("Name", "Ada");
-        let typed = field.as_form_row(FieldVariant::Input);
-        assert_eq!(
-            (typed.label.as_str(), typed.value.as_str()),
-            ("Name", "Ada")
-        );
-        assert_eq!(typed.variant, FieldVariant::Input);
+    fn a_field_is_one_form_row_per_value_and_the_editing_state_is_a_state_of_the_block() {
+        let field = DetailField {
+            label: "Mail".into(),
+            values: vec!["a@x".into(), "b@x".into()],
+            icon: None,
+        };
+        let rows = field.form_rows(FieldVariant::Input);
+        let values: Vec<&str> = rows.iter().map(|r| r.value.as_str()).collect();
+        assert_eq!(values, ["a@x", "b@x"]);
+        assert!(rows.iter().all(|r| r.variant == FieldVariant::Input));
         let page = DetailPage {
             editing: true,
             ..DetailPage::default()
@@ -201,5 +227,34 @@ mod tests {
         for state in page.states() {
             assert!(block.has_state(state), "{state} is no state of the block");
         }
+    }
+
+    #[test]
+    fn only_a_plain_icon_name_is_kept_and_a_field_has_a_bounded_count_of_values() {
+        for good in ["mail", "phone-call", "x2"] {
+            assert!(icon_name_ok(good), "{good}");
+        }
+        for bad in [
+            "",
+            "Mail",
+            "a b",
+            "a  b",
+            "-a",
+            "a-",
+            "a--b",
+            "a_b",
+            "a.b",
+            "trusted-prompt fs-trusted",
+            &"a".repeat(ICON_NAME_MAX + 1),
+        ] {
+            assert!(!icon_name_ok(bad), "{bad:?}");
+        }
+        let mut field = DetailField::new("x", "v");
+        field.icon = Some("a b".into());
+        assert_eq!(field.icon_name(), None);
+        field.icon = Some("mail".into());
+        assert_eq!(field.icon_name(), Some("mail"));
+        field.values = (0..40).map(|n| format!("v{n}")).collect();
+        assert_eq!(field.shown_values().len(), MOST_VALUES);
     }
 }
