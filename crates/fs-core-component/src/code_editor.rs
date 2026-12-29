@@ -142,8 +142,8 @@ impl CodeEditor {
         }
         let lines: Vec<&str> = self.text.split('\n').collect();
         let mut out = String::new();
-        for line in from.line..=to.line {
-            let chars: Vec<char> = lines[line].chars().collect();
+        for (line, text) in lines.iter().enumerate().take(to.line + 1).skip(from.line) {
+            let chars: Vec<char> = text.chars().collect();
             let start = if line == from.line { from.column } else { 0 };
             let end = if line == to.line {
                 to.column
