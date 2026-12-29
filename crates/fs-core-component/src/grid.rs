@@ -55,6 +55,22 @@ pub struct GridColumn {
     pub share: Option<u16>,
 }
 
+/// The longest picture name a row may carry.
+pub const GLYPH_NAME_MOST: usize = 32;
+
+impl GridRow {
+    /// The picture name of the row when it is a checked name: 1 to [`GLYPH_NAME_MOST`] characters of `a-z`, `0-9` and `-`. Any other text is none, so a
+    /// client string never reaches a class name of a drawer.
+    pub fn glyph_name(&self) -> Option<&str> {
+        let name = self.glyph.as_deref()?;
+        let fine = (1..=GLYPH_NAME_MOST).contains(&name.len())
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+        fine.then_some(name)
+    }
+}
+
 impl GridColumn {
     /// A plain column with these words.
     pub fn new(label: impl Into<String>) -> Self {
@@ -118,13 +134,15 @@ impl Grid {
             .count()
     }
 
-    /// The window the rows given are of a longer list: (the number of the first row from 1, the number of the last, the count); none when the
-    /// list says no count. A page past the end shows the last row number as the count.
+    /// The window the rows given are of a longer list: (the number of the first row from 1, the number of the last, the count). None when the list
+    /// says no count, when no row is given, or when the page starts past the end (there is nothing to number).
     pub fn window(&self) -> Option<(usize, usize, usize)> {
         let count = self.count?;
-        let first = self.offset.min(count);
-        let last = first.saturating_add(self.rows.len()).min(count);
-        Some((first.saturating_add(1).min(count), last, count))
+        if self.rows.is_empty() || self.offset >= count {
+            return None;
+        }
+        let last = self.offset.saturating_add(self.rows.len()).min(count);
+        Some((self.offset + 1, last, count))
     }
 
     /// The keys of the rows, in order.
@@ -177,10 +195,39 @@ mod tests {
         g.count = Some(12);
         g.offset = 2;
         assert_eq!(g.window(), Some((3, 4, 12)));
+        // a page past the end, an empty page and an empty list have nothing to number
         g.offset = 40;
-        assert_eq!(g.window(), Some((12, 12, 12)));
+        assert_eq!(g.window(), None);
+        g.offset = 0;
+        g.rows.clear();
+        assert_eq!(g.window(), None);
         g.count = Some(0);
-        assert_eq!(g.window(), Some((0, 0, 0)));
+        assert_eq!(g.window(), None);
+    }
+
+    #[test]
+    fn only_a_checked_picture_name_is_a_name() {
+        let row = |glyph: &str| GridRow {
+            glyph: Some(glyph.to_owned()),
+            ..GridRow::default()
+        };
+        assert_eq!(row("package-2").glyph_name(), Some("package-2"));
+        assert_eq!(
+            row(&"a".repeat(GLYPH_NAME_MOST)).glyph_name().map(str::len),
+            Some(GLYPH_NAME_MOST)
+        );
+        for bad in [
+            "",
+            "a b",
+            "../x",
+            "Package",
+            "x fs-prompt",
+            "\u{e4}",
+            &"a".repeat(GLYPH_NAME_MOST + 1),
+        ] {
+            assert_eq!(row(bad).glyph_name(), None, "{bad}");
+        }
+        assert_eq!(GridRow::default().glyph_name(), None);
     }
 
     #[test]
