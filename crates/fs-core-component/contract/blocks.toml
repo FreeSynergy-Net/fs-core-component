@@ -4,7 +4,7 @@ mark = "drawn"
 # Gestures as at `card` (see there): `menu` = right click or the Menu key on the page, one entry per `[[action]]` (edit, delete ...); the
 # record of the call is the one the page shows. `activate` is not bound by a click (the page is already open).
 # Past 64 fields the page says how many are not drawn (part `more`: the displayed text slot `more` when the node has one, else `+N`; `{n}` in the slot text stands for the count).
-# The displayed values: `title`, `summary` and `state` (text) and `fields` (a list; each item has `label` and `value`, a field with no value has an empty one).
+# The displayed values: `title`, `summary`, `state` and `mark` (text), `face` (an avatar node, see the block `avatar`) and `sections` (a list; each item has the text `title` and `fields`, a list whose items have the text `label`, `icon` (the name of an icon) and `values` (a list of items with the text `text`; a field with no value shows one empty one)). The flag `editing` turns every field into a form-field row.
 accepts = [
   { slot = "menu", kind = "command", repeat = 8 },
 ]
