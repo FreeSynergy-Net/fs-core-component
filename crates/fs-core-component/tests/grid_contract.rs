@@ -29,6 +29,7 @@ fn the_parts_states_and_variants_of_the_grid_stay() {
         "busy",
         "resizing",
         "reordering",
+        "clipped",
     ] {
         assert!(grid.has_state(state), "state {state}");
     }
