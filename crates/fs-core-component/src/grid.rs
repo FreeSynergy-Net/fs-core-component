@@ -67,6 +67,12 @@ pub struct GridColumn {
     pub rank: Option<u8>,
     /// The room the column takes.
     pub width: ColumnWidth,
+    /// The least width (logical pixels) a drag or the layout may give the column; none = the grid's default (`min-width` of the contract).
+    pub min_width: Option<u32>,
+    /// The most width (logical pixels) a drag or the layout may give the column; none = the grid's default (`max-width` of the contract).
+    pub max_width: Option<u32>,
+    /// Best fit: the drawer sizes the column to its widest cell now (the answer to a double press on the border between two heads); it is an act, not a stored width.
+    pub best_fit: bool,
 }
 
 /// The longest picture name a row may carry.
@@ -141,6 +147,10 @@ pub struct Grid {
     pub cells_hold: bool,
     /// The index (from 0) in the whole list of the first row given.
     pub offset: usize,
+    /// How far the cells are scrolled to the left (logical pixels); the head scrolls with them.
+    pub scroll_x: u32,
+    /// How far the rows are scrolled up (logical pixels).
+    pub scroll_y: u32,
 }
 
 impl Grid {

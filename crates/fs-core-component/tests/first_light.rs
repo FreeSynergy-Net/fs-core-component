@@ -211,3 +211,13 @@ fn the_tile_grid_holds_tiles_whose_face_is_a_picture_by_name() {
     }
     assert!(tile.has_state("selected"));
 }
+
+#[test]
+fn the_grid_bounds_best_fit_and_scroll_offsets_start_empty() {
+    use fs_core_component::grid::{Grid, GridColumn};
+    let column = GridColumn::new("Name");
+    assert_eq!((column.min_width, column.max_width), (None, None));
+    assert!(!column.best_fit);
+    let grid = Grid::default();
+    assert_eq!((grid.scroll_x, grid.scroll_y), (0, 0));
+}

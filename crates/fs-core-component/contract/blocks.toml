@@ -81,11 +81,12 @@ scope = "general"
 widget = "Grid"
 summary = "Rows and columns the person moves through with keys: the list view with head, rows and cells."
 parts = ["root", "head", "sort", "row", "row-head", "cell", "mark", "glyph", "edge", "empty", "failed", "position"]
-states = ["selected", "hover", "focus", "current", "open", "busy"]
+states = ["selected", "hover", "focus", "current", "open", "busy", "resizing"]
 variants = ["sortable", "cells-hold", "headless"]
+# `min-width` and `max-width` are the bounds of a column width a drag or a layout may give (one column node may carry its own `min-width`, `max-width`); the flag `best-fit` on a column node asks the drawer to size it to its widest cell now; the numbers `scroll-x` and `scroll-y` on the grid node are the scroll offsets (logical pixels). The part `edge` is the border between two heads that a drag moves: it takes the states `hover` and `resizing`.
 # The inner space of a cell on each side (inline), so the texts of neighbouring cells never touch; a person or a style may set it, the drawer reads it.
-sets = ["cell-padding"]
-defaults = { cell-padding = "8px" }
+sets = ["cell-padding", "min-width", "max-width"]
+defaults = { cell-padding = "8px", min-width = "40px", max-width = "2000px" }
 
 [block.select]
 mark = "drawn"
@@ -281,7 +282,8 @@ reason = "WAI-ARIA APG window splitter: the separator is a role, but the frame t
 scope = "general"
 summary = "A frame that divides its area into two or more panes along one axis (row or column); the frame sets the sizes."
 parts = ["root", "pane", "divider"]
-states = ["default"]
+# The divider shows the pointer over it (`hover`) and while it is dragged (`dragging`).
+states = ["default", "hover", "dragging"]
 places = [
   { place = "pane", takes = ["form", "frame"], min = 2, max = "n", order = "layout" },
 ]
