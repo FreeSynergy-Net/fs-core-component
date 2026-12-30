@@ -72,6 +72,8 @@ accepts = [
   { slot = "rows", kind = "records", required = true },
   { slot = "activate", kind = "command" },
   { slot = "menu", kind = "command", repeat = 8 },
+  # The menu of a HEAD (right click or the Menu key on a head): hide the column, add a hidden one, best fit, reset the layout. Optional; an engine that does not know it ignores it.
+  { slot = "head-menu", kind = "command", repeat = 8 },
 ]
 reports = ["choice"]
 forms = ["rows@^1.0.0"]

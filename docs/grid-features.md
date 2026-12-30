@@ -79,7 +79,7 @@ Rule (wording proposed in review, amended by the user): a released block contrac
 
 ### 5.2 What is still missing before the freeze (each becomes an additive slot or value)
 
-1. A slot for the menu of a HEAD (today `menu` is the menu of a row): `head-menu` (command, repeat), so the right click on a head has its own entries (hide column, add column, best fit, reset layout).
+1. DONE (local): the slot `head-menu` (command, repeat 8, optional) for the menu of a HEAD; `menu` stays the menu of a row.
 2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
 3. Columns chosen from the object's fields (feature 2): a slot `fields` that lists the kind's field names a person may add; today the compositor only knows the columns the description gives.
 4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the review row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.

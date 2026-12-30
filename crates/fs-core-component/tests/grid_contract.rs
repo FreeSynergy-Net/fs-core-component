@@ -42,10 +42,12 @@ fn the_slots_of_the_grid_stay_with_their_kind_and_need() {
         ("rows", SlotKind::Records, true),
         ("activate", SlotKind::Command, false),
         ("menu", SlotKind::Command, false),
+        ("head-menu", SlotKind::Command, false),
     ] {
         let slot = grid.slot(name).unwrap_or_else(|| panic!("slot {name}"));
         assert_eq!(slot.kind, kind, "kind of {name}");
         assert_eq!(slot.required, required, "need of {name}");
     }
     assert_eq!(grid.slot("menu").and_then(|s| s.repeat), Some(8));
+    assert_eq!(grid.slot("head-menu").and_then(|s| s.repeat), Some(8));
 }
