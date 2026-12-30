@@ -1,4 +1,6 @@
 //! The fields of a kind a grid may show as columns (the slot `fields`).
+//!
+//! Pattern: Value object with a pure builder – the field is plain data; `columns_for` makes the columns from it and holds no state.
 
 use crate::grid::{GridColumn, MOST_COLUMNS};
 
