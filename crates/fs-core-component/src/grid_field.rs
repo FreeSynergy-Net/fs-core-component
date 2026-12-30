@@ -1,12 +1,12 @@
 //! The fields of a kind a grid may show as columns (the slot `fields`).
 
-use crate::grid::{COLUMN_ID_MOST, GridColumn, MOST_COLUMNS};
+use crate::grid::{GridColumn, MOST_COLUMNS};
 
 /// One field of the kind a grid lists that a person may show as a column (the slot `fields`). Generic: a field is an id and its words, whatever the
 /// kind is (people, tasks, files); the grid knows nothing of the kind.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GridField {
-    /// The field name (stable, a kebab word: `a-z`, `0-9`, `-`, up to [`COLUMN_ID_MOST`]); it becomes the column id a layout names.
+    /// The field name (stable, a kebab word: `a-z`, `0-9`, `-`, up to [`crate::grid::COLUMN_ID_MOST`]); it becomes the column id a layout names.
     pub id: String,
     /// The words of the head when the field is shown.
     pub label: String,
