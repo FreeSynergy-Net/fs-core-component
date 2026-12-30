@@ -1,0 +1,57 @@
+# Grid component: feature list and engine matrix
+
+Written 30.12.2026 with AI help (Claude Sonnet 5.5). The grid is ONE component for every table and list of every program: the features below belong to the component, never to one program. Values live in `fs-core-component` (block `grid`, `grid.rs`, contract `blocks.toml`) and in `fs-object-grid-layout` (the stored layout); the state and the logic are the compositor's; the drawing and the input routing are the engine's.
+
+How to read it. **Status** says what exists in the code today: *built* (value or rule is in a landed head), *local* (committed locally, not landed), *planned* (named, no code). **Engine columns** say what each engine does; I checked the VALUES in the code; the engine columns are what the engine owners reported, and a cell marked "not checked" was not verified by me. A terminal has no pixels: a pixel feature maps to keys and cell steps, or is "not possible".
+
+## 1. Features
+
+| # | Feature | Status | blinc | bevy | blitz | ratatui (terminal) |
+|---|---|---|---|---|---|---|
+| 1 | Rows come from an object kind (the records of a source) | built (`Grid::rows`, form `rows@^1`) | yes | not checked | not checked | yes (a row = a line) |
+| 2 | Columns come from the object's fields (the kind's field list) | planned (values exist: `GridColumn::id`, `label`) | planned | planned | planned | planned |
+| 3 | Show/hide a column from a menu on the head (right click; the "add column" list = hidden fields) | built values (`GridLayout::hide/show/apply`); menu local at the compositor | planned | planned | planned | key opens the same menu (`Menu` key or `Shift+F10`, APG) |
+| 4 | Sort on a head press: first press ascending, second descending, a mark (glyph, never colour alone), rank when more than one column is sorted | built (`sortable`, `order`, `rank`, `Grid::sorted`) | built (per C14) | not checked | not checked | key `Enter` on the head, mark as a letter (`^` `v`) |
+| 5 | Column width by dragging the border between two heads | values built (`ColumnWidth::Fixed`, `fixed_clamped`); drag local at the compositor | local | planned | planned | cell steps: `+` / `-` on the focused head, 1 cell per press |
+| 6 | Best fit: a double press on the border sizes the column to its widest cell | values local (`GridColumn::best_fit`) | planned | planned | planned | one key `=` on the focused head |
+| 7 | Minimum and maximum width of a column (default 40 px to 2000 px; per column optional) | local (`min_width`, `max_width`, contract `min-width`, `max-width`; `ColumnWidth::fixed_clamped`) | planned | planned | planned | in cells (1 to the screen width) |
+| 8 | Reorder columns by dragging a head | values built (`GridLayout::move_to`); drag local at the compositor | local | planned | planned | `Alt+Left` / `Alt+Right` moves the focused head |
+| 9 | Cell padding (8 px each side, so neighbouring texts never touch) | built (contract `cell-padding`, default 8px) | per C14 | planned | planned | 1 space each side |
+| 10 | Text cut with an ellipsis at the cell border, by measured width | planned (a drawing matter) | planned | planned | planned | cut by cell count with `…` |
+| 11 | One clip rectangle for text, background and selection of a cell | planned (drawing) | planned | planned | planned | not needed (cells are the clip) |
+| 12 | Horizontal and vertical scroll (offsets, bars) | local values (`Grid::scroll_x`, `scroll_y`; `count`, `offset` for a page of a long list) | planned | planned | planned | `PageUp/PageDown`, `Left/Right` scroll by columns; a position line (`3-5/12`) instead of a bar |
+| 13 | The selection follows the record through a sort (selection is a key of the record, never a row index) | built (`GridRow::key`, `selected`, `current`) | built | not checked | not checked | yes |
+| 14 | A draggable pane divider with minimum widths, a grip, hover and cursor | local states (`split` parts `divider`, states `hover`, `dragging`); drag at the compositor | planned | planned | planned | `Ctrl+Left/Right` moves the divider by one cell step; no cursor shape |
+| 15 | Hover and cursor feedback (the resize border and the divider show it, the cursor changes) | local states (`edge`: `hover`, `resizing`) | planned | planned | planned | not possible (no pointer shape); the focused border is drawn inverted |
+| 16 | The layout (hidden, order, width) is saved per person | built values (`fs-object-grid-layout`: `GridKey`, `GridLayout::to_text/parse`; record `grid-layout-setting` of the module settings) | host writes it (`GridLayoutChanged`) | same | same | same (the text is the same) |
+| 17 | The empty state names its reason (nothing there, filtered, not allowed, failed) | built (blocks `empty-state`, `partial-notice`; parts `empty`, `failed`) | built | not checked | not checked | yes |
+| 18 | Keyboard use (see section 2) | proposed | proposed | proposed | proposed | the primary way |
+| 19 | Head variants `sortable`, `headless` (no head row), `cells-hold` (a cell holds elements of its own) | built (`Grid::headless`, `cells_hold`, variants of the block) | built | not checked | not checked | yes |
+| 20 | A row mark and a picture by name (`mark`, `glyph`, checked 1 to 32 characters) | built (`GridRow::mark`, `glyph_name`) | built | not checked | not checked | glyph as one character or a short word |
+| 21 | A position line `3-5/12` for a page of a longer list | built (`count`, `offset`) | built | not checked | not checked | yes |
+| 22 | Column room: auto, fixed pixels or a share of the room left over | built (`ColumnWidth::Auto/Fixed/Share`) | built | not checked | not checked | cells instead of pixels (share works the same) |
+| 23 | Reset the layout to the program's own (`delete` of the record, asked first) | built (word `delete`, ask `settings.ask.reset-grid-layout`) | host | host | host | host |
+
+## 2. Keyboard (proposal for feature 18, from the ARIA grid pattern)
+
+1. `Up` / `Down` move the current row, `Home` / `End` the first and last row, `PageUp` / `PageDown` one page; the current row is a key of a record.
+2. `Left` / `Right` move between cells when the cells hold elements (variant `cells-hold`), otherwise scroll sideways by one column.
+3. `Space` selects (toggles) the current row, `Enter` activates it (the command of the slot `activate`).
+4. On a head: `Enter` sorts by that column (first ascending, then descending, a third press clears it); `Shift+Enter` adds it as a further sort key (rank).
+5. `Menu` key or `Shift+F10` opens the menu of the head (hide the column, add a hidden one, best fit, reset the layout).
+6. Resize and reorder by keys: `Alt+Left` / `Alt+Right` moves the focused head, `+` / `-` widen and narrow it by one step (a terminal: one cell; a window: 8 px; `Shift` = 8 steps), `=` is best fit.
+7. `Ctrl+Left` / `Ctrl+Right` moves a pane divider by one step when the focus is on it.
+8. Every action reaches the same compositor outcome as the pointer (`GridLayoutChanged`, sort, selection), so a layout made by keys is the layout made by the mouse.
+
+## 3. What a terminal cannot do
+
+1. A pointer cursor shape and hover-by-pixel (features 14, 15): the focused element is drawn inverted instead.
+2. Drag in pixels (features 5, 8, 14): replaced by the key steps above; with a mouse-capable terminal the same drag may be offered in cell units.
+3. A scroll bar in pixels (feature 12): replaced by the position line and the page keys.
+
+## 4. Where the work is (so no feature is built twice)
+
+1. Values and contract: `fs-core-component` (this file's repository) and `fs-object-grid-layout`.
+2. State and logic (layout actions, sort order, selection outcomes): the compositor component (C11).
+3. Drawing, input routing and the cell clip: each engine (blinc: C14; the others: their owners).
+4. The saved layout: the module settings, record `grid-layout-setting`, written by the host from `InputOutcome::GridLayoutChanged { key, text }`.
