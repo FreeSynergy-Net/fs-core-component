@@ -81,7 +81,7 @@ Rule (wording proposed in review, amended by the user): a released block contrac
 
 1. DONE: the slot `head-menu` (command, repeat 8, optional) for the menu of a HEAD; `menu` stays the menu of a row.
 2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
-3. DONE: columns chosen from the object's fields (feature 2): the optional slot `fields` (grouping) and `GridField::columns_for` (any kind of table); the slot lists the kind's field names a person may add; today the compositor only knows the columns the description gives.
+3. DONE: columns chosen from the object's fields (feature 2): the optional slot `fields` (grouping) and `GridField::columns_for` (any kind of table); the slot lists the kind's field names a person may add. DONE here: the values and the slot. The compositor step (reading the slot and offering the fields in the head menu) is a card of the compositor owner.
 4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the review row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.
 5. Scroll bars (feature 12): the offsets exist as values; the parts `scroll-x` and `scroll-y` only with the written reason of rule 1 (a part is very rare); their states are off by default.
 6. A secondary button in the engine gesture (right click) and the key map of section 2: an engine contract, not a block field, but it must be written down next to this list.

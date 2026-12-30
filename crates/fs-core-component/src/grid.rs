@@ -352,7 +352,11 @@ mod field_tests {
 
     #[test]
     fn columns_follow_the_chosen_order_and_skip_unknown_repeated_and_bad_ids() {
-        let fields = [field("name", "Name"), field("due", "Due"), field("Bad Id", "x")];
+        let fields = [
+            field("name", "Name"),
+            field("due", "Due"),
+            field("Bad Id", "x"),
+        ];
         let got = GridField::columns_for(&fields, &["due", "nope", "name", "due", "Bad Id"]);
         let ids: Vec<_> = got.iter().map(|c| c.id.as_deref()).collect();
         assert_eq!(ids, [Some("due"), Some("name")]);
