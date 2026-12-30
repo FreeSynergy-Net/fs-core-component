@@ -74,6 +74,8 @@ accepts = [
   { slot = "menu", kind = "command", repeat = 8 },
   # The menu of a HEAD (right click or the Menu key on a head): hide the column, add a hidden one, best fit, reset the layout. Optional; an engine that does not know it ignores it.
   { slot = "head-menu", kind = "command", repeat = 8 },
+  # The fields of the kind the list shows that a person may add as columns (id and words each; any kind of table). Optional; without it only the columns the description gives exist. An engine that does not know it ignores it.
+  { slot = "fields", kind = "grouping" },
 ]
 reports = ["choice"]
 forms = ["rows@^1.0.0"]

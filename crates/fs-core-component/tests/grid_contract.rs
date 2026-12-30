@@ -43,6 +43,7 @@ fn the_slots_of_the_grid_stay_with_their_kind_and_need() {
         ("activate", SlotKind::Command, false),
         ("menu", SlotKind::Command, false),
         ("head-menu", SlotKind::Command, false),
+        ("fields", SlotKind::Grouping, false),
     ] {
         let slot = grid.slot(name).unwrap_or_else(|| panic!("slot {name}"));
         assert_eq!(slot.kind, kind, "kind of {name}");
