@@ -109,18 +109,24 @@ impl GridLayout {
         out
     }
 
-    /// The layout with the column `id` moved by `steps` places (negative = towards the first), as the keys `Alt+Left` and `Alt+Right` and the drop of
-    /// a dragged head do: the new place is among the columns the person sees now, never past either end.
+    /// The layout with the column `id` of `grid` moved by `steps` places (negative = towards the first), as the keys `Alt+Left` and `Alt+Right` and the
+    /// drop of a dragged head do. Places are counted over the columns the person SEES: a hidden column in between is stepped over, so one step always
+    /// shows a change; the column stops at both ends. A hidden column itself moves over all entries.
     #[must_use]
     pub fn move_by(&self, grid: &Grid, id: &str, steps: i32) -> Self {
         let out = self.full(grid);
         let Some(from) = out.position(id) else {
             return out;
         };
-        let last = out.columns.len().saturating_sub(1);
-        let to = i64::try_from(from).unwrap_or(0) + i64::from(steps);
-        let to = usize::try_from(to.clamp(0, i64::try_from(last).unwrap_or(0))).unwrap_or(0);
-        out.move_to(grid, id, to)
+        let all = out.columns[from].hidden;
+        let counted: Vec<usize> = (0..out.columns.len())
+            .filter(|&at| all || at == from || !out.columns[at].hidden)
+            .collect();
+        let at = counted.iter().position(|&p| p == from).unwrap_or(0);
+        let last = i64::try_from(counted.len().saturating_sub(1)).unwrap_or(0);
+        let target = (i64::try_from(at).unwrap_or(0) + i64::from(steps)).clamp(0, last);
+        let place = counted[usize::try_from(target).unwrap_or(0)];
+        out.move_to(grid, id, place)
     }
 
     /// The layout with the column `id` of `grid` at best fit: the drawer measured the widest cell of the column (`measured`, logical pixels, the head

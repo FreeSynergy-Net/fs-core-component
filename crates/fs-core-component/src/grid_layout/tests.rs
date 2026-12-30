@@ -314,6 +314,6 @@ fn a_step_over_a_hidden_column_still_shows_a_change() {
     let shown = right.show(&g, "version");
     assert_eq!(
         labels(&shown.apply(&g)),
-        ["Notes", "Version", "Name", "Size"]
+        ["Version", "Notes", "Name", "Size"]
     );
 }
