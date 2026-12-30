@@ -1,11 +1,13 @@
 //! The menu of a column head: the fields of the kind as check entries (shown or hidden), a divider, then the sort direction.
 //!
+//! The order of one head menu, for every engine: the check entries, a divider, the sort entries; when the slot `head-menu` also binds commands, one more divider and then those commands. Nothing is dropped silently: fields past the bound of the checks are one `More` entry that says how many.
+//!
 //! Pattern: Builder – a pure walk over the fields and the grid the person sees makes the ordered entries; the compositor binds a command to each.
 
 use crate::grid::{Grid, MOST_COLUMNS, SortOrder};
 use crate::grid_field::GridField;
 
-/// The most entries of a head menu: every field, the divider and the two directions.
+/// The most entries of a head menu: the checks ([`MOST_COLUMNS`]), the `More` entry, the divider and the two directions fit with room to spare.
 pub const MOST_HEAD_MENU: usize = 32;
 
 /// The words of the two sort entries. The caller resolves them from its text objects, so they are translatable; this crate holds no text.
@@ -28,6 +30,11 @@ pub enum HeadMenuEntry {
         label: String,
         /// The column is drawn now.
         checked: bool,
+    },
+    /// More fields exist than the checks hold (the list is cut at [`MOST_COLUMNS`], never silently): this entry says how many are left out.
+    More {
+        /// The number of fields left out.
+        count: usize,
     },
     /// A line between the fields and the sort entries.
     Divider,
@@ -52,9 +59,9 @@ pub fn head_menu(
     current: Option<SortOrder>,
     words: &HeadMenuWords,
 ) -> Vec<HeadMenuEntry> {
-    let mut out: Vec<HeadMenuEntry> = fields
+    let usable: Vec<&GridField> = fields.iter().filter(|f| f.column().is_some()).collect();
+    let mut out: Vec<HeadMenuEntry> = usable
         .iter()
-        .filter(|f| f.column().is_some())
         .take(MOST_COLUMNS)
         .map(|f| HeadMenuEntry::Check {
             id: f.id.clone(),
@@ -65,6 +72,11 @@ pub fn head_menu(
                 .any(|c| c.layout_id() == Some(f.id.as_str())),
         })
         .collect();
+    if usable.len() > MOST_COLUMNS {
+        out.push(HeadMenuEntry::More {
+            count: usable.len() - MOST_COLUMNS,
+        });
+    }
     if sortable {
         out.push(HeadMenuEntry::Divider);
         for (order, label) in [
@@ -78,7 +90,6 @@ pub fn head_menu(
             });
         }
     }
-    out.truncate(MOST_HEAD_MENU);
     out
 }
 
@@ -179,7 +190,15 @@ mod tests {
         let names: Vec<String> = (0..40).map(|i| format!("f{i}")).collect();
         fields.extend(names.iter().map(|n| field(n, n)));
         let got = head_menu(&fields, &shown(&[]), true, None, &words());
-        assert_eq!(got.len(), MOST_COLUMNS + 3);
+        assert_eq!(got.len(), MOST_COLUMNS + 4);
         assert!(got.len() <= MOST_HEAD_MENU);
+        assert_eq!(got[MOST_COLUMNS], HeadMenuEntry::More { count: 16 });
+        assert!(matches!(
+            got.last(),
+            Some(HeadMenuEntry::Sort {
+                order: SortOrder::Descending,
+                ..
+            })
+        ));
     }
 }
