@@ -1,5 +1,5 @@
 [package]
-name = "fs-core-component"
+name = "fs-compositor-component"
 description = "FreeSynergy component: the engine-free description of the building blocks a frontend names (first light: empty-state, form-field, select, table, detail-page, grid); no toolkit"
 version.workspace = true
 edition.workspace = true
