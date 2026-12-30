@@ -55,3 +55,36 @@ How to read it. **Status** says what exists in the code today: *built* (value or
 2. State and logic (layout actions, sort order, selection outcomes): the compositor component (C11).
 3. Drawing, input routing and the cell clip: each engine (blinc: C14; the others: their owners).
 4. The saved layout: the module settings, record `grid-layout-setting`, written by the host from `InputOutcome::GridLayoutChanged { key, text }`.
+
+## 5. The grid contract: what it holds today, what is missing, and the freeze (user principle: "a grid is a grid")
+
+Rule (A1 proposes the wording): when the features of this list marked *to freeze* are done, the grid contract is FROZEN as a versioned whole. After that a feature is only an ADDITIVE slot or value with a default (a program that knows nothing of it behaves as before); a field, slot, part, state or word is never renamed, removed or re-typed. A change of that kind is a new block (`grid` stays, the new one has its own name). The freeze is written as the block contract version of `blocks.toml`.
+
+### 5.1 What the contract holds today (frozen when done)
+
+1. Block `grid` (contract `blocks.toml`): `mark = drawn`, `forms = rows@^1.0.0`, `reports = choice`, `naming = aria`, widget `Grid`.
+2. Slots it accepts: `columns` (grouping, required), `rows` (records, required), `activate` (command), `menu` (command, up to 8).
+3. Parts: `root`, `head`, `sort`, `row`, `row-head`, `cell`, `mark`, `glyph`, `edge`, `empty`, `failed`, `position`.
+4. States: `selected`, `hover`, `focus`, `current`, `open`, `busy`, `resizing`. Variants: `sortable`, `cells-hold`, `headless`.
+5. Settable properties and defaults: `cell-padding` 8px, `min-width` 40px, `max-width` 2000px.
+6. Values of a column: `id`, `label`, `sortable`, `order` (`ascending` or `descending`), `rank`, `width` (auto, fixed pixels, share), `min_width`, `max_width`, `best_fit`.
+7. Values of a row: `key`, `cells`, `mark`, `glyph`, `selected`, `current`. Values of the grid: `columns`, `rows`, `count`, `offset`, `headless`, `cells_hold`, `scroll_x`, `scroll_y`.
+8. The stored layout of a person (`fs-object-grid-layout`): `GridKey` (`kind/frontend/grid`), `GridLayout` (per column: hidden, order, `width=<px>` or `share=<n>`), its text form, the clamp `fixed_clamped` (40 to 2000 px).
+9. The record in the module settings: kind `grid-layout-setting` (fields program, frontend, grid, key, layout), reset by `delete`.
+
+### 5.2 What is still missing before the freeze (each becomes an additive slot or value)
+
+1. A slot for the menu of a HEAD (today `menu` is the menu of a row): `head-menu` (command, repeat), so the right click on a head has its own entries (hide column, add column, best fit, reset layout).
+2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
+3. Columns chosen from the object's fields (feature 2): a slot `fields` that lists the kind's field names a person may add; today the compositor only knows the columns the description gives.
+4. The ellipsis and the one clip rectangle (features 10, 11): parts `clip` and `cell-text`, and a state `clipped` (drawing contract, no value).
+5. Scroll bars (feature 12): parts `scroll-x`, `scroll-y` and their states; the offsets exist as values.
+6. A secondary button in the engine gesture (right click) and the key map of section 2: an engine contract, not a block field, but it must be written down next to this list.
+7. The hover and drag states of the divider are in the `split` block; the grip part (`grip`) of the divider is missing.
+8. A version number of the block contract and the sentence of the freeze in `blocks.toml`.
+
+### 5.3 What is NOT in the grid (so it never reshapes it)
+
+1. Row grouping and tree rows (a `tree` block), tiles (`tile-grid`), and inline editing of a cell (a `form-field` inside a `cells-hold` cell).
+2. Cell content kinds (picture, flag, number): the cell holds words; richer cells use `cells-hold`.
+3. Column filters and search: a filter is a source of the page, never a part of the grid.
