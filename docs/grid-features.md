@@ -80,6 +80,7 @@ Rule (wording proposed in review, amended by the user): a released block contrac
 ### 5.2 What is still missing before the freeze (each becomes an additive slot or value)
 
 1. DONE: the slot `head-menu` (command, repeat 8, optional) for the menu of a HEAD; `menu` stays the menu of a row.
+1a. DONE (user wish 30.12.): the head menu shows the field names as check entries, a divider, then the sort directions: the slot `head-menu-entries` and `grid_head_menu::head_menu`; the words come from text objects the caller resolves. The drag values `drag-column`, `drag-x`, `drop-index` are optional slots (absent = no drag).
 2. DONE: the outcomes of reorder and best fit: `GridLayout::move_by` (steps, for keys and a drop), `GridLayout::best_fit` (the drawer's measured width, kept inside the column bounds); the state `reordering` marks the head being moved. Both leave through the existing `GridLayoutChanged`.
 3. DONE: columns chosen from the object's fields (feature 2): the optional slot `fields` (grouping) and `GridField::columns_for` (any kind of table); the slot lists the kind's field names a person may add. DONE here: the values and the slot. The compositor step (reading the slot and offering the fields in the head menu) is a card of the compositor owner.
 4. DONE: the ellipsis and the one clip rectangle (features 10, 11): the state `clipped` (off by default) on the part `cell`; no new part (the parts `clip` and `cell-text` are not needed). The engines draw it (their owners).

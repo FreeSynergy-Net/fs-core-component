@@ -52,6 +52,10 @@ fn the_slots_of_the_grid_stay_with_their_kind_and_need() {
         ("menu", SlotKind::Command, false),
         ("head-menu", SlotKind::Command, false),
         ("fields", SlotKind::Grouping, false),
+        ("head-menu-entries", SlotKind::Records, false),
+        ("drag-column", SlotKind::Value, false),
+        ("drag-x", SlotKind::Value, false),
+        ("drop-index", SlotKind::Value, false),
     ] {
         let slot = grid.slot(name).unwrap_or_else(|| panic!("slot {name}"));
         assert_eq!(slot.kind, kind, "kind of {name}");
@@ -59,4 +63,8 @@ fn the_slots_of_the_grid_stay_with_their_kind_and_need() {
     }
     assert_eq!(grid.slot("menu").and_then(|s| s.repeat), Some(8));
     assert_eq!(grid.slot("head-menu").and_then(|s| s.repeat), Some(8));
+    assert_eq!(
+        grid.slot("head-menu-entries").and_then(|s| s.repeat),
+        Some(32)
+    );
 }
