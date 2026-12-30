@@ -9,6 +9,12 @@
 /// The name of the block.
 pub const BLOCK: &str = "code-editor";
 
+/// The most bytes of text the editor shows (data of the block; a longer text is cut at a character and the editor says how much is not shown).
+pub const MOST_TEXT_BYTES: usize = 4 * 1024 * 1024;
+
+/// The most characters of the words of one mark (a longer one is cut).
+pub const MOST_WORDS_CHARS: usize = 500;
+
 /// The most marks the editor shows (data of the block; the first ones in line order are drawn, the rest are counted in the hint line).
 pub const MOST_MARKS: usize = 500;
 
@@ -102,16 +108,57 @@ impl CodeEditor {
         on
     }
 
-    /// How many lines the text has (an empty text has one).
-    pub fn line_count(&self) -> usize {
-        self.text.split('\n').count()
+    /// The text as drawn: at most [`MOST_TEXT_BYTES`], cut at a character.
+    pub fn shown_text(&self) -> &str {
+        if self.text.len() <= MOST_TEXT_BYTES {
+            return &self.text;
+        }
+        let mut end = MOST_TEXT_BYTES;
+        while !self.text.is_char_boundary(end) {
+            end -= 1;
+        }
+        &self.text[..end]
     }
 
-    /// The marks as drawn: in line order, at most [`MOST_MARKS`], each one clamped to a line the text has; a mark of a line the text does not
-    /// have is dropped.
-    pub fn shown_marks(&self) -> Vec<&Mark> {
-        let lines = self.line_count();
-        let mut shown: Vec<&Mark> = self.marks.iter().filter(|m| m.line < lines).collect();
+    /// How many bytes of the text are NOT shown (past [`MOST_TEXT_BYTES`]).
+    pub fn hidden_text_bytes(&self) -> usize {
+        self.text.len() - self.shown_text().len()
+    }
+
+    /// The lines of the shown text: split at `\n`, a `\r` before it is not part of the line (so `\r\n` and `\n` texts read the same).
+    pub fn lines(&self) -> Vec<&str> {
+        self.shown_text()
+            .split('\n')
+            .map(|line| line.strip_suffix('\r').unwrap_or(line))
+            .collect()
+    }
+
+    /// How many lines the text has (an empty text has one).
+    pub fn line_count(&self) -> usize {
+        self.lines().len()
+    }
+
+    /// The marks as drawn: in line order, at most [`MOST_MARKS`]; each one is moved into its line (the start and the end no further than the
+    /// line is long, the end not before the start) and its words are cut at [`MOST_WORDS_CHARS`]; a mark of a line the text does not have is
+    /// dropped.
+    pub fn shown_marks(&self) -> Vec<Mark> {
+        let lines = self.lines();
+        let mut shown: Vec<Mark> = self
+            .marks
+            .iter()
+            .filter(|m| m.line < lines.len())
+            .map(|m| {
+                let length = lines[m.line].chars().count();
+                let start = m.start.min(length);
+                Mark {
+                    line: m.line,
+                    start,
+                    end: m.end.clamp(start, length),
+                    severity: m.severity,
+                    words: m.words.chars().take(MOST_WORDS_CHARS).collect(),
+                }
+            })
+            .collect();
         shown.sort_by_key(|m| (m.line, m.start));
         shown.truncate(MOST_MARKS);
         shown
@@ -128,6 +175,11 @@ impl CodeEditor {
         self.clamp(self.cursor)
     }
 
+    /// The other end of the selection, moved to the nearest place the text has.
+    pub fn selection_in_text(&self) -> Option<Position> {
+        self.selection_from.map(|at| self.clamp(at))
+    }
+
     /// The selected text, when there is a selection of at least one character.
     pub fn selected_text(&self) -> Option<String> {
         let other = self.clamp(self.selection_from?);
@@ -140,7 +192,7 @@ impl CodeEditor {
         if from == to {
             return None;
         }
-        let lines: Vec<&str> = self.text.split('\n').collect();
+        let lines = self.lines();
         let mut out = String::new();
         for (line, text) in lines.iter().enumerate().take(to.line + 1).skip(from.line) {
             let chars: Vec<char> = text.chars().collect();
@@ -159,7 +211,7 @@ impl CodeEditor {
     }
 
     fn clamp(&self, at: Position) -> Position {
-        let lines: Vec<&str> = self.text.split('\n').collect();
+        let lines = self.lines();
         let line = at.line.min(lines.len() - 1);
         let column = at.column.min(lines[line].chars().count());
         Position { line, column }

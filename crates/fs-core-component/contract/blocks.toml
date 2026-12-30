@@ -63,7 +63,7 @@ variants = ["display"]
 [block.code-editor]
 accepts = [
   { slot = "record", kind = "records", cardinality = "single", required = true },
-  { slot = "value", kind = "value", basic = ["any"], role = "input", cardinality = "single", within = "record", required = true },
+  { slot = "value", kind = "value", basic = ["text"], role = "input", cardinality = "single", within = "record", required = true },
 ]
 naming = "own"
 reason = "ARIA has no code editing role (a textbox is one plain line or paragraph); an editor with line numbers, a language, a cursor and marks of problems needs its own parts."
