@@ -83,6 +83,9 @@ summary = "Rows and columns the person moves through with keys: the list view wi
 parts = ["root", "head", "sort", "row", "row-head", "cell", "mark", "glyph", "edge", "empty", "failed", "position"]
 states = ["selected", "hover", "focus", "current", "open", "busy"]
 variants = ["sortable", "cells-hold", "headless"]
+# The inner space of a cell on each side (inline), so the texts of neighbouring cells never touch; a person or a style may set it, the drawer reads it.
+sets = ["cell-padding"]
+defaults = { cell-padding = "8px" }
 
 [block.select]
 mark = "drawn"
