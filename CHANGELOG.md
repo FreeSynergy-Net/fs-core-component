@@ -4,6 +4,7 @@ Version = tag.
 
 ## 0.0.1
 
+- **Added (AI help, Claude Sonnet 5.5): the state `clipped` of the block `grid`** (off by default): a `cell` whose words are wider than the column is cut at the cell edge with an ellipsis inside one clip rectangle; no new part. Row in `tests/grid_contract.rs`.
 - **Added (AI help, Claude Sonnet 5.5): reorder by steps and best fit as layout actions.** `GridLayout::move_by(grid, id, steps)` (keys and a drop) and `GridLayout::best_fit(grid, id, measured_px)` (the measured width kept inside the column bounds, stored as a fixed width); the grid gets the state `reordering` (off by default) on the part `head`. Rows in `tests/grid_contract.rs` and `grid_layout/tests.rs`.
 - **Added (AI help, Claude Sonnet 5.5): columns chosen from the fields of the kind.** The optional slot `fields` (grouping) of the block `grid` lists the fields a person may add as columns; `GridField` (id, words, sortable) and `GridField::columns_for(fields, chosen)` make the columns in the order chosen (unknown, repeated and unchecked ids left out, at most `MOST_COLUMNS`). Generic for every table. Row in `tests/grid_contract.rs`.
 - **Added (AI help, Claude Sonnet 5.5): the slot `head-menu` of the block `grid`** (command, repeat 8, optional): the menu of a column head (hide the column, add a hidden one, best fit, reset the layout); `menu` stays the menu of a row. An engine that does not know the slot ignores it. Row in `tests/grid_contract.rs`.
