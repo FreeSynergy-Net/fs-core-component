@@ -80,7 +80,7 @@ Rule (wording proposed in review, amended by the user): a released block contrac
 ### 5.2 What is still missing before the freeze (each becomes an additive slot or value)
 
 1. DONE: the slot `head-menu` (command, repeat 8, optional) for the menu of a HEAD; `menu` stays the menu of a row.
-2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
+2. DONE: the outcomes of reorder and best fit: `GridLayout::move_by` (steps, for keys and a drop), `GridLayout::best_fit` (the drawer's measured width, kept inside the column bounds); the state `reordering` marks the head being moved. Both leave through the existing `GridLayoutChanged`.
 3. DONE: columns chosen from the object's fields (feature 2): the optional slot `fields` (grouping) and `GridField::columns_for` (any kind of table); the slot lists the kind's field names a person may add. DONE here: the values and the slot. The compositor step (reading the slot and offering the fields in the head menu) is a card of the compositor owner.
 4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the review row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.
 5. Scroll bars (feature 12): the offsets exist as values; the parts `scroll-x` and `scroll-y` only with the written reason of rule 1 (a part is very rare); their states are off by default.

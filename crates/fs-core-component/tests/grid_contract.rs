@@ -21,7 +21,14 @@ fn the_parts_states_and_variants_of_the_grid_stay() {
         assert!(grid.has_part(part), "part {part}");
     }
     for state in [
-        "selected", "hover", "focus", "current", "open", "busy", "resizing",
+        "selected",
+        "hover",
+        "focus",
+        "current",
+        "open",
+        "busy",
+        "resizing",
+        "reordering",
     ] {
         assert!(grid.has_state(state), "state {state}");
     }

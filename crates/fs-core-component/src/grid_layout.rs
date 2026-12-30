@@ -44,6 +44,11 @@ pub struct GridLayout {
     pub columns: Vec<ColumnSetting>,
 }
 
+/// The least width of a column at best fit when the column names none: the default `min-width` of the contract (logical pixels).
+pub const BEST_FIT_LEAST: u32 = 40;
+/// The most width of a column at best fit when the column names none: the default `max-width` of the contract (logical pixels).
+pub const BEST_FIT_MOST: u32 = 2000;
+
 impl GridLayout {
     fn position(&self, id: &str) -> Option<usize> {
         self.columns.iter().position(|c| c.id == id)
@@ -102,6 +107,33 @@ impl GridLayout {
             out.columns.insert(to.min(out.columns.len()), entry);
         }
         out
+    }
+
+    /// The layout with the column `id` moved by `steps` places (negative = towards the first), as the keys `Alt+Left` and `Alt+Right` and the drop of
+    /// a dragged head do: the new place is among the columns the person sees now, never past either end.
+    #[must_use]
+    pub fn move_by(&self, grid: &Grid, id: &str, steps: i32) -> Self {
+        let out = self.full(grid);
+        let Some(from) = out.position(id) else {
+            return out;
+        };
+        let last = out.columns.len().saturating_sub(1);
+        let to = i64::try_from(from).unwrap_or(0) + i64::from(steps);
+        let to = usize::try_from(to.clamp(0, i64::try_from(last).unwrap_or(0))).unwrap_or(0);
+        out.move_to(grid, id, to)
+    }
+
+    /// The layout with the column `id` of `grid` at best fit: the drawer measured the widest cell of the column (`measured`, logical pixels, the head
+    /// and the cell padding included) and the column gets that room as a fixed width, kept inside the bounds of the column (its `min_width` and
+    /// `max_width`, else [`BEST_FIT_LEAST`] and [`BEST_FIT_MOST`], the defaults of the contract). A column the grid does not have changes nothing.
+    #[must_use]
+    pub fn best_fit(&self, grid: &Grid, id: &str, measured: u32) -> Self {
+        let Some(column) = grid.columns.iter().find(|c| c.layout_id() == Some(id)) else {
+            return self.full(grid);
+        };
+        let (least, most) = column.width_range(BEST_FIT_LEAST, BEST_FIT_MOST);
+        let width = u16::try_from(measured.clamp(least, most)).unwrap_or(u16::MAX);
+        self.widen(grid, id, ColumnWidth::Fixed(width))
     }
 
     /// The layout with the column `id` of `grid` given this room. A room of zero is no room: it is `Auto` (the layout text refuses a zero width).
