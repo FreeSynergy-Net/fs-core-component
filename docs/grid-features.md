@@ -58,7 +58,12 @@ How to read it. **Status** says what exists in the code today: *built* (value or
 
 ## 5. The grid contract: what it holds today, what is missing, and the freeze (user principle: "a grid is a grid")
 
-Rule (A1 proposes the wording): when the features of this list marked *to freeze* are done, the grid contract is FROZEN as a versioned whole. After that a feature is only an ADDITIVE slot or value with a default (a program that knows nothing of it behaves as before); a field, slot, part, state or word is never renamed, removed or re-typed. A change of that kind is a new block (`grid` stays, the new one has its own name). The freeze is written as the block contract version of `blocks.toml`.
+Rule (A1's wording, amended by the user): a released block contract (the entry of `blocks.toml`: slots, parts, states, accepts) is FROZEN as a versioned whole when the features marked *to freeze* are done.
+1. Additions only. A new optional slot with a default, or a new state that is off by default, is normal. A new PART is very rare: only with its written reason in the advisor row.
+2. Never remove, rename, retype or change optional to required. A real need of that kind becomes a NEW block (`grid` stays as it is).
+3. An engine ignores a slot it does not know.
+4. Checks: a golden row per block in the tests of the component crate (for the grid: `tests/grid_contract.rs`, a superset check, so an addition passes and a removal fails), a contract-diff gate in the release tool (card), and an advisor row on every head that touches `blocks.toml`.
+5. The freeze is written as the block contract version of `blocks.toml`; the grid is frozen first, at its next release.
 
 ### 5.1 What the contract holds today (frozen when done)
 
@@ -77,10 +82,10 @@ Rule (A1 proposes the wording): when the features of this list marked *to freeze
 1. A slot for the menu of a HEAD (today `menu` is the menu of a row): `head-menu` (command, repeat), so the right click on a head has its own entries (hide column, add column, best fit, reset layout).
 2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
 3. Columns chosen from the object's fields (feature 2): a slot `fields` that lists the kind's field names a person may add; today the compositor only knows the columns the description gives.
-4. The ellipsis and the one clip rectangle (features 10, 11): parts `clip` and `cell-text`, and a state `clipped` (drawing contract, no value).
-5. Scroll bars (feature 12): parts `scroll-x`, `scroll-y` and their states; the offsets exist as values.
+4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the advisor row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.
+5. Scroll bars (feature 12): the offsets exist as values; the parts `scroll-x` and `scroll-y` only with the written reason of rule 1 (a part is very rare); their states are off by default.
 6. A secondary button in the engine gesture (right click) and the key map of section 2: an engine contract, not a block field, but it must be written down next to this list.
-7. The hover and drag states of the divider are in the `split` block; the grip part (`grip`) of the divider is missing.
+7. The hover and drag states of the divider are in the `split` block; the grip of the divider is drawn by the part `divider` unless a part `grip` is accepted with its reason (rule 1).
 8. A version number of the block contract and the sentence of the freeze in `blocks.toml`.
 
 ### 5.3 What is NOT in the grid (so it never reshapes it)
