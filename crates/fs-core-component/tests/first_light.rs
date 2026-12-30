@@ -221,3 +221,16 @@ fn the_grid_bounds_best_fit_and_scroll_offsets_start_empty() {
     let grid = Grid::default();
     assert_eq!((grid.scroll_x, grid.scroll_y), (0, 0));
 }
+
+#[test]
+fn the_width_range_never_has_the_minimum_above_the_maximum() {
+    use fs_core_component::grid::GridColumn;
+    let plain = GridColumn::new("Name");
+    assert_eq!(plain.width_range(40, 2000), (40, 2000));
+    let narrow = GridColumn {
+        min_width: Some(300),
+        max_width: Some(100),
+        ..GridColumn::new("Name")
+    };
+    assert_eq!(narrow.width_range(40, 2000), (300, 300));
+}

@@ -11,12 +11,12 @@ How to read it. **Status** says what exists in the code today: *built* (value or
 | 1 | Rows come from an object kind (the records of a source) | built (`Grid::rows`, form `rows@^1`) | yes | not checked | not checked | yes (a row = a line) |
 | 2 | Columns come from the object's fields (the kind's field list) | planned (values exist: `GridColumn::id`, `label`) | planned | planned | planned | planned |
 | 3 | Show/hide a column from a menu on the head (right click; the "add column" list = hidden fields) | built values (`GridLayout::hide/show/apply`); menu local at the compositor | planned | planned | planned | key opens the same menu (`Menu` key or `Shift+F10`, APG) |
-| 4 | Sort on a head press: first press ascending, second descending, a mark (glyph, never colour alone), rank when more than one column is sorted | built (`sortable`, `order`, `rank`, `Grid::sorted`) | built (per C14) | not checked | not checked | key `Enter` on the head, mark as a letter (`^` `v`) |
+| 4 | Sort on a head press: first press ascending, second descending, a mark (glyph, never colour alone), rank when more than one column is sorted | built (`sortable`, `order`, `rank`, `Grid::sorted`) | built (per the blinc engine owner) | not checked | not checked | key `Enter` on the head, mark as a letter (`^` `v`) |
 | 5 | Column width by dragging the border between two heads | values built (`ColumnWidth::Fixed`, `fixed_clamped`); drag local at the compositor | local | planned | planned | cell steps: `+` / `-` on the focused head, 1 cell per press |
 | 6 | Best fit: a double press on the border sizes the column to its widest cell | values local (`GridColumn::best_fit`) | planned | planned | planned | one key `=` on the focused head |
 | 7 | Minimum and maximum width of a column (default 40 px to 2000 px; per column optional) | local (`min_width`, `max_width`, contract `min-width`, `max-width`; `ColumnWidth::fixed_clamped`) | planned | planned | planned | in cells (1 to the screen width) |
 | 8 | Reorder columns by dragging a head | values built (`GridLayout::move_to`); drag local at the compositor | local | planned | planned | `Alt+Left` / `Alt+Right` moves the focused head |
-| 9 | Cell padding (8 px each side, so neighbouring texts never touch) | built (contract `cell-padding`, default 8px) | per C14 | planned | planned | 1 space each side |
+| 9 | Cell padding (8 px each side, so neighbouring texts never touch) | built (contract `cell-padding`, default 8px) | per the blinc engine owner | planned | planned | 1 space each side |
 | 10 | Text cut with an ellipsis at the cell border, by measured width | planned (a drawing matter) | planned | planned | planned | cut by cell count with `…` |
 | 11 | One clip rectangle for text, background and selection of a cell | planned (drawing) | planned | planned | planned | not needed (cells are the clip) |
 | 12 | Horizontal and vertical scroll (offsets, bars) | local values (`Grid::scroll_x`, `scroll_y`; `count`, `offset` for a page of a long list) | planned | planned | planned | `PageUp/PageDown`, `Left/Right` scroll by columns; a position line (`3-5/12`) instead of a bar |
@@ -52,17 +52,17 @@ How to read it. **Status** says what exists in the code today: *built* (value or
 ## 4. Where the work is (so no feature is built twice)
 
 1. Values and contract: `fs-core-component` (this file's repository) and `fs-object-grid-layout`.
-2. State and logic (layout actions, sort order, selection outcomes): the compositor component (C11).
-3. Drawing, input routing and the cell clip: each engine (blinc: C14; the others: their owners).
+2. State and logic (layout actions, sort order, selection outcomes): the compositor component (its owner).
+3. Drawing, input routing and the cell clip: each engine (blinc: its engine owner; the others: their owners).
 4. The saved layout: the module settings, record `grid-layout-setting`, written by the host from `InputOutcome::GridLayoutChanged { key, text }`.
 
 ## 5. The grid contract: what it holds today, what is missing, and the freeze (user principle: "a grid is a grid")
 
-Rule (A1's wording, amended by the user): a released block contract (the entry of `blocks.toml`: slots, parts, states, accepts) is FROZEN as a versioned whole when the features marked *to freeze* are done.
-1. Additions only. A new optional slot with a default, or a new state that is off by default, is normal. A new PART is very rare: only with its written reason in the advisor row.
+Rule (wording proposed in review, amended by the user): a released block contract (the entry of `blocks.toml`: slots, parts, states, accepts) is FROZEN as a versioned whole when the features marked *to freeze* are done.
+1. Additions only. A new optional slot with a default, or a new state that is off by default, is normal. A new PART is very rare: only with its written reason in the review row.
 2. Never remove, rename, retype or change optional to required. A real need of that kind becomes a NEW block (`grid` stays as it is).
 3. An engine ignores a slot it does not know.
-4. Checks: a golden row per block in the tests of the component crate (for the grid: `tests/grid_contract.rs`, a superset check, so an addition passes and a removal fails), a contract-diff gate in the release tool (card), and an advisor row on every head that touches `blocks.toml`.
+4. Checks: a golden row per block in the tests of the component crate (for the grid: `tests/grid_contract.rs`, a superset check, so an addition passes and a removal fails), a contract-diff gate in the release tool (card), and an review row on every head that touches `blocks.toml`.
 5. The freeze is written as the block contract version of `blocks.toml`; the grid is frozen first, at its next release.
 
 ### 5.1 What the contract holds today (frozen when done)
@@ -82,7 +82,7 @@ Rule (A1's wording, amended by the user): a released block contract (the entry o
 1. A slot for the menu of a HEAD (today `menu` is the menu of a row): `head-menu` (command, repeat), so the right click on a head has its own entries (hide column, add column, best fit, reset layout).
 2. The outcomes of a drag and of best fit as named results (resize, reorder, best fit): the compositor's `GridLayoutChanged` exists; best fit has no outcome yet.
 3. Columns chosen from the object's fields (feature 2): a slot `fields` that lists the kind's field names a person may add; today the compositor only knows the columns the description gives.
-4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the advisor row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.
+4. The ellipsis and the one clip rectangle (features 10, 11): a state `clipped` (off by default); the parts `clip` and `cell-text` only if the review row accepts the written reason (a part is very rare), otherwise the existing part `cell` carries it.
 5. Scroll bars (feature 12): the offsets exist as values; the parts `scroll-x` and `scroll-y` only with the written reason of rule 1 (a part is very rare); their states are off by default.
 6. A secondary button in the engine gesture (right click) and the key map of section 2: an engine contract, not a block field, but it must be written down next to this list.
 7. The hover and drag states of the divider are in the `split` block; the grip of the divider is drawn by the part `divider` unless a part `grip` is accepted with its reason (rule 1).

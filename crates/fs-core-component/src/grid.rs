@@ -106,6 +106,12 @@ impl GridColumn {
         fine.then_some(id)
     }
 
+    /// The least and the most width (logical pixels) the column may have, the given bounds or the defaults; the minimum is never above the maximum.
+    pub fn width_range(&self, default_min: u32, default_max: u32) -> (u32, u32) {
+        let least = self.min_width.unwrap_or(default_min);
+        (least, self.max_width.unwrap_or(default_max).max(least))
+    }
+
     /// A plain column with these words.
     pub fn new(label: impl Into<String>) -> Self {
         Self {
