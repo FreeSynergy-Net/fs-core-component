@@ -1,4 +1,6 @@
 //! Rows of the steps: `move_by` over the columns a person sees, and `best_fit` inside the bounds of a column.
+//!
+//! Pattern: Table of cases – each row names one rule of the steps and proves it on the small grid of the parent rows.
 
 use super::{grid, labels};
 use crate::grid_layout::*;
