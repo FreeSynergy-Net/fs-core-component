@@ -331,3 +331,21 @@ reads = ["part-size"]
 sets = ["size", "opacity", "hidden"]
 defaults = {}
 variants = ["group"]
+
+[block.language-choice]
+# The person's language and first weekday as one control. The choices and the window's text come as text keys the text kind resolves at run time; the block holds no words. The chosen language is the checked name `Language`, the first weekday one of auto, mon .. sun.
+accepts = [
+  { slot = "options", kind = "records", required = true },
+  { slot = "option-label", kind = "value", basic = ["text"], role = "compact", within = "options", required = true },
+]
+reports = ["choice"]
+naming = "own"
+reason = "Neither ARIA nor Open UI names the control that sets the language of every window and the first weekday together."
+scope = "general"
+summary = "The control of the person's language and first weekday: the chosen language as its native name, a list of the languages on offer, the first weekday. A change reaches every open window without a restart; a window that missed it shows English and says why."
+parts = ["root", "language", "week-start", "notice"]
+states = ["default", "hover", "focus", "open", "disabled", "busy", "empty"]
+sizing = "content"
+reads = ["part-size"]
+sets = ["size", "opacity", "hidden"]
+defaults = {}

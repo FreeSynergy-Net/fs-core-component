@@ -1,0 +1,7 @@
+# The neighbour that is not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when it is indexed).
+[registries.freesynergy]
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
+
+[patch.freesynergy]
+fs-core-registry = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "0a3f22ce49dbc1c3372fe450695703cfe5061a82" }
+fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "0a3f22ce49dbc1c3372fe450695703cfe5061a82" }

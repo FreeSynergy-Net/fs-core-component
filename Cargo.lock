@@ -9,9 +9,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "fs-core-characters"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=0a3f22ce49dbc1c3372fe450695703cfe5061a82#0a3f22ce49dbc1c3372fe450695703cfe5061a82"
+
+[[package]]
+name = "fs-core-code"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=0a3f22ce49dbc1c3372fe450695703cfe5061a82#0a3f22ce49dbc1c3372fe450695703cfe5061a82"
+dependencies = [
+ "fs-core-characters",
+]
+
+[[package]]
 name = "fs-core-component"
 version = "0.0.1"
 dependencies = [
+ "fs-core-registry",
+ "fs-core-value",
  "serde",
  "toml",
 ]
@@ -19,6 +34,22 @@ dependencies = [
 [[package]]
 name = "fs-core-components"
 version = "0.0.1"
+
+[[package]]
+name = "fs-core-registry"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=0a3f22ce49dbc1c3372fe450695703cfe5061a82#0a3f22ce49dbc1c3372fe450695703cfe5061a82"
+
+[[package]]
+name = "fs-core-value"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=0a3f22ce49dbc1c3372fe450695703cfe5061a82#0a3f22ce49dbc1c3372fe450695703cfe5061a82"
+dependencies = [
+ "fs-core-characters",
+ "fs-core-code",
+ "iri-string",
+ "unicode-normalization",
+]
 
 [[package]]
 name = "hashbrown"
@@ -34,6 +65,15 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown",
+]
+
+[[package]]
+name = "iri-string"
+version = "0.7.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f7aaee25b861acf3a662fdff34bd5b4201879152de94aed27b31a24ac3d647f"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -105,6 +145,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyvec"
+version = "1.13.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
 name = "toml"
 version = "1.2.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -148,6 +194,15 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "winnow"
